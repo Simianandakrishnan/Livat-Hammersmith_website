@@ -5,28 +5,18 @@ from pathlib import Path
 from urllib.parse import urljoin, urlparse
 
 import pandas as pd
-from playwright.sync_api import sync_playwright
-
-import config
+from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeoutError
 
 
-BASE_URL = config.SITE_URL
+BASE_URL = "https://preprod.livli.com/hammersmith/en"
 OUTPUT_FILE = Path(__file__).parent / "livli_restaurant_pages_browser.csv"
 
-# Used only when this script is run by itself. The refresh pipeline replaces
-# this list with the restaurant pages it DISCOVERED on the website, so new
-# restaurants are picked up automatically.
 RESTAURANTS = {
-    "Chamber 9": f"{BASE_URL}/{config.RESTAURANTS_SECTION}/chamber9",
-    "Costa Coffee": f"{BASE_URL}/{config.RESTAURANTS_SECTION}/costa-coffee",
-    "IKEA Restaurant": f"{BASE_URL}/{config.RESTAURANTS_SECTION}/swedish-deli",
-    "Wasabi": f"{BASE_URL}/{config.RESTAURANTS_SECTION}/wasabi",
+    "Chamber 9": f"{BASE_URL}/eat-and-drink/chamber9",
+    "Costa Coffee": f"{BASE_URL}/eat-and-drink/costa-coffee",
+    "IKEA Restaurant": f"{BASE_URL}/eat-and-drink/swedish-deli",
+    "Wasabi": f"{BASE_URL}/eat-and-drink/wasabi",
 }
-
-# Stop starting new pages once this many seconds have passed.
-MAX_SECONDS = config.BROWSER_TIME_BUDGET_SECONDS
-
-LOAD_MORE_BUTTON = re.compile(r"load more|show more|see more|view more", re.IGNORECASE)
 
 # Text that belongs to shared navigation, cookies, or the site footer.
 EXCLUDED_EXACT = {
@@ -50,6 +40,7 @@ EXCLUDED_EXACT = {
     "Cookies Settings",
     "Accept All Cookies",
     "Reject All",
+    "Cookies Settings",
 }
 
 
@@ -113,111 +104,14 @@ def extract_restaurant_content(page, restaurant_name):
     return " ".join(final_lines)
 
 
-def expand_listing(page, rounds=4):
-    """Reveal items a listing loads lazily: click "Load more", scroll down.
-
-    Stops early once the page stops growing and nothing was clicked.
-    """
-    last_height = -1
-
-    for _ in range(rounds):
-        clicked = False
-
-        try:
-            button = page.get_by_role("button", name=LOAD_MORE_BUTTON)
-
-            if button.count() > 0 and button.first.is_visible():
-                button.first.click(timeout=3000)
-                clicked = True
-        except Exception:
-            pass
-
-        try:
-            page.mouse.wheel(0, 20000)
-            page.wait_for_timeout(1000)
-            height = page.evaluate("document.body.scrollHeight")
-        except Exception:
-            break
-
-        if not clicked and height == last_height:
-            break
-
-        last_height = height
-
-
-class BrowserRenderer:
-    """One headless browser that returns the fully rendered HTML of a page.
-
-    Used by scrape.py to read restaurant / shop listing pages that are built
-    by JavaScript. ``render`` returns None on any problem (never raises), and
-    stops working after ``max_seconds`` so a slow site cannot stall a refresh.
-
-        with BrowserRenderer() as renderer:
-            html = renderer.render(url)
-    """
-
-    def __init__(self, max_seconds=None, rounds=4):
-        self.max_seconds = MAX_SECONDS if max_seconds is None else max_seconds
-        self.rounds = rounds
-        self._playwright = None
-        self._browser = None
-        self._page = None
-        self._started = None
-
-    def __enter__(self):
-        self._playwright = sync_playwright().start()
-        try:
-            self._browser = self._playwright.chromium.launch(headless=True)
-            self._page = self._browser.new_page()
-        except Exception:
-            self.__exit__()
-            raise
-        self._started = time.monotonic()
-        return self
-
-    def __exit__(self, *exc_info):
-        for closer in (
-            getattr(self._browser, "close", None),
-            getattr(self._playwright, "stop", None),
-        ):
-            try:
-                if closer:
-                    closer()
-            except Exception:
-                pass
-        self._browser = self._playwright = self._page = None
-
-    def render(self, url):
-        if self._page is None:
-            return None
-
-        if time.monotonic() - self._started > self.max_seconds:
-            print(f"Browser time budget used up; not rendering {url}")
-            return None
-
-        try:
-            self._page.goto(url, wait_until="domcontentloaded", timeout=60000)
-            self._page.wait_for_timeout(5000)   # let client-side code render
-            expand_listing(self._page, self.rounds)
-            return self._page.content()
-        except Exception as error:
-            print(f"Could not render {url}: {error}")
-            return None
-
-
 def main():
     records = []
-    started = time.monotonic()
 
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         page = browser.new_page()
 
         for name, url in RESTAURANTS.items():
-            if time.monotonic() - started > MAX_SECONDS:
-                print(f"\nTime budget used up; skipping {name} and the rest.")
-                break
-
             print(f"\nScraping: {name}")
             print(f"URL: {url}")
 
@@ -265,7 +159,7 @@ def main():
                 print("Content length:", len(content))
                 print("Content preview:", content[:400])
 
-            except Exception as error:
+            except (PlaywrightTimeoutError, Exception) as error:
                 print(f"Could not scrape {name}: {error}")
 
             time.sleep(1)

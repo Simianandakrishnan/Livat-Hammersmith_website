@@ -7,7 +7,7 @@ from sklearn.metrics.pairwise import cosine_similarity
 
 
 BASE_DIR = Path(__file__).parent
-DATA_FILE = BASE_DIR / "livli_search_data_clean.csv"
+DATA_FILE = BASE_DIR / "livli_search_data.csv"
 EVALUATION_FILE = BASE_DIR / "search_evaluation.csv"
 
 MODEL_NAME = "all-MiniLM-L6-v2"
@@ -31,7 +31,7 @@ def load_data():
     required = {"title", "url", "content"}
     if not required.issubset(pages.columns):
         raise ValueError(
-            "livli_search_data_clean.csv must contain title, url, content."
+            "livli_search_data.csv must contain title, url, content."
         )
 
     if not {"query", "expected_page"}.issubset(tests.columns):

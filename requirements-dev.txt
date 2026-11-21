@@ -1,5 +1,0 @@
-# Developer tools (optional). Tests use only the standard library unittest.
-pip-audit
-bandit
-# Lets the Redis tests run without a Redis server installed.
-fakeredis

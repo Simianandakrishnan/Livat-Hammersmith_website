@@ -1,32 +1,7 @@
-# Python cache files
-__pycache__/
-*.py[cod]
-*.pyo
-
-# Virtual environments
-.venv/
-venv/
-env/
-
-# Application and AI cache
-.ai_cache/
-.cache/
-*.npy
-
-# Backups and old project files
-backups/
-legacy_archive/
-
-# Logs
-search_logs/
-*.log
-
-# Secrets and environment variables
 .env
-.env.*
-!.env.example
-
-# Testing and development
-.pytest_cache/
-.mypy_cache/
-.coverage
+livat_content.db
+search_logs/
+__pycache__/
+.ai_cache/
+frontend/.next/
+frontend/node_modules/

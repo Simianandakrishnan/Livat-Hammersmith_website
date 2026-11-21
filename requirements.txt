@@ -1,12 +1,11 @@
-streamlit
+
+fastapi
+uvicorn[standard]
+httpx
 pandas
 numpy
 scikit-learn
 rapidfuzz
 sentence-transformers
-requests
-beautifulsoup4
-redis
-# Optional: only needed for the Playwright restaurant step (LIVAT_BROWSER_SCRAPING=1).
-# After installing, run:  python -m playwright install chromium
-playwright
+
+

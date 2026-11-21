@@ -1,6 +1,5 @@
 
 import json
-import logging
 import re
 from pathlib import Path
 from urllib.parse import urljoin, urldefrag, urlparse
@@ -9,19 +8,13 @@ import pandas as pd
 import requests
 from bs4 import BeautifulSoup
 
-import config
-
-logger = logging.getLogger(__name__)
-
 
 # --------------------------------------------------
 # CONFIGURATION
 # --------------------------------------------------
 
-# The website to scrape. It comes from config.py (default: the pre-production
-# site) and can be switched with the LIVAT_SITE_URL environment variable.
-BASE_URL = config.SITE_URL
-BASE_DOMAIN = config.SITE_DOMAIN
+BASE_URL = "https://preprod.livli.com/hammersmith/en"
+BASE_DOMAIN = "preprod.livli.com"
 OUTPUT_DIR = Path(__file__).parent
 
 MAIN_OUTPUT = OUTPUT_DIR / "livli_pages.csv"
@@ -36,103 +29,11 @@ HEADERS = {
     )
 }
 
-TIMEOUT = config.HTTP_TIMEOUT_SECONDS
+TIMEOUT = 20
 MIN_CONTENT_LENGTH = 50
 
 session = requests.Session()
 session.headers.update(HEADERS)
-
-
-def install_retries(session=None):
-    """Mount urllib3 retries for transient HTTP errors on the shared session.
-
-    Used by the refresh pipeline and by ``main()``, so a standalone crawl gets
-    the same resilience as a scheduled pipeline run. ``session`` defaults to
-    the module-level ``session``.
-    """
-    from requests.adapters import HTTPAdapter
-    from urllib3.util.retry import Retry
-
-    target = session if session is not None else globals()["session"]
-    retry = Retry(
-        total=config.HTTP_RETRIES,
-        backoff_factor=config.HTTP_BACKOFF_SECONDS,
-        status_forcelist=(429, 500, 502, 503, 504),
-        allowed_methods=("GET",),
-    )
-    adapter = HTTPAdapter(max_retries=retry)
-    target.mount("https://", adapter)
-    target.mount("http://", adapter)
-
-
-# --------------------------------------------------
-# CRAWL REPORT
-# --------------------------------------------------
-
-class CrawlReport:
-    """What happened during one crawl: discovered, downloaded and failed pages.
-
-    The refresh pipeline reads this to decide whether the crawl was COMPLETE.
-    Only a complete crawl may remove pages from the published data.
-
-    * failed         temporary or unknown problems (timeouts, connection
-                     errors, HTTP 5xx / 429 / 403 ...). The crawl is incomplete.
-    * gone           the server answered 404/410: the page does not exist.
-    * listing_failed a listing page (home, restaurants, shops) could not be
-                     read, so we cannot know which pages exist. Incomplete.
-    """
-
-    def __init__(self):
-        self.reset()
-
-    def reset(self):
-        self.discovered = {}      # url -> "main" | "restaurants" | "shops"
-        self.ok = set()
-        self.failed = {}          # url -> reason
-        self.gone = {}            # url -> HTTP status (404 / 410)
-        self.skipped = set()      # answered, but not an HTML page
-        self.listing_failed = {}  # listing url -> reason
-        self.rendered = []        # listing urls read with the browser renderer
-
-    def note_ok(self, url):
-        self.ok.add(url)
-        self.failed.pop(url, None)
-        self.gone.pop(url, None)
-
-    def note_failed(self, url, reason):
-        self.failed[url] = str(reason)
-        self.ok.discard(url)
-
-    def note_gone(self, url, status):
-        self.gone[url] = status
-        self.ok.discard(url)
-
-    def pages_in(self, section):
-        return [url for url, name in self.discovered.items() if name == section]
-
-    @property
-    def is_complete(self):
-        return not self.failed and not self.listing_failed
-
-    def summary(self):
-        scraped_ok = [url for url in self.discovered if url in self.ok]
-        return {
-            "is_complete": self.is_complete,
-            "discovered": len(self.discovered),
-            "downloaded_ok": len(scraped_ok),
-            "failed": dict(self.failed),
-            "gone": dict(self.gone),
-            "listing_failed": dict(self.listing_failed),
-            "rendered_listings": list(self.rendered),
-            "by_section": {
-                name: len(self.pages_in(name))
-                for name in ("main", "restaurants", "shops")
-            },
-        }
-
-
-# One report per process; main() clears it at the start of every crawl.
-REPORT = CrawlReport()
 
 
 # --------------------------------------------------
@@ -166,15 +67,12 @@ def normalize_url(url):
 
 
 def is_restaurant_url(url):
-    return url.startswith(BASE_URL + "/" + config.RESTAURANTS_SECTION + "/")
+    return url.startswith(BASE_URL + "/eat-and-drink/")
 
 
 def is_shop_url(url):
     path = urlparse(url).path.rstrip("/").lower()
-    shops_path = (
-        urlparse(BASE_URL).path.rstrip("/").lower()
-        + "/" + config.SHOPS_SECTION
-    )
+    shops_path = urlparse(BASE_URL).path.rstrip("/").lower() + "/shops"
 
     # Do not mistake the main Shops listing for an individual shop.
     if path == shops_path:
@@ -188,43 +86,21 @@ def is_shop_url(url):
 # --------------------------------------------------
 
 def download_page(url):
-    """Download one page. Returns the HTML, or None if it could not be used.
-
-    Every outcome is recorded in REPORT so the pipeline can tell a complete
-    crawl from one hit by temporary network problems.
-    """
     try:
         response = session.get(url, timeout=TIMEOUT)
         response.raise_for_status()
 
-    except requests.HTTPError as error:
-        status = getattr(error.response, "status_code", None)
+        if "html" not in response.headers.get(
+            "Content-Type", ""
+        ).lower():
+            print(f"Skipped non-HTML page: {url}")
+            return None
 
-        if status in config.GONE_STATUS_CODES:
-            REPORT.note_gone(url, status)
-        else:
-            REPORT.note_failed(url, error)
-
-        logger.warning("Failed to download %s: %s", url, error)
-        print(f"Failed to download {url}: {error}")
-        return None
+        return response.text
 
     except requests.RequestException as error:
-        REPORT.note_failed(url, error)
-        logger.warning("Failed to download %s: %s", url, error)
         print(f"Failed to download {url}: {error}")
         return None
-
-    if "html" not in response.headers.get(
-        "Content-Type", ""
-    ).lower():
-        REPORT.skipped.add(url)
-        logger.debug("Skipped non-HTML page: %s", url)
-        print(f"Skipped non-HTML page: {url}")
-        return None
-
-    REPORT.note_ok(url)
-    return response.text
 
 
 # --------------------------------------------------
@@ -546,87 +422,24 @@ def scrape_page(url):
 # DISCOVER LINKS FROM A PAGE
 # --------------------------------------------------
 
-def _site_origin():
-    parsed = urlparse(BASE_URL)
-    return f"{parsed.scheme}://{parsed.netloc}"
+def discover_links_from_page(page_url):
+    html = download_page(page_url)
 
+    if html is None:
+        return set()
 
-def extract_section_links(html, section):
-    """Find <site>/<section>/<slug> URLs anywhere in the raw HTML.
-
-    Besides normal <a href> links this also finds URLs inside embedded JSON
-    (for example the data blob a JavaScript framework puts in the page),
-    including JSON-escaped ones such as \\/section\\/slug.
-    """
-    text = html.replace("\\/", "/")
-    prefix = re.escape(
-        urlparse(BASE_URL).path.rstrip("/") + "/" + section + "/"
-    )
-    found = set()
-
-    for match in re.finditer(prefix + r"[a-zA-Z0-9][a-zA-Z0-9/_-]*", text):
-        normalized = normalize_url(urljoin(_site_origin(), match.group(0)))
-
-        if normalized:
-            found.add(normalized)
-
-    return found
-
-
-def extract_links(html, page_url):
-    """All usable page links in one HTML document (anchors + embedded JSON)."""
     soup = BeautifulSoup(html, "html.parser")
     links = set()
 
     for tag in soup.find_all("a", href=True):
-        normalized = normalize_url(urljoin(page_url, tag["href"]))
+        normalized = normalize_url(
+            urljoin(page_url, tag["href"])
+        )
 
         if normalized:
             links.add(normalized)
 
-    links |= extract_section_links(html, config.SHOPS_SECTION)
-    links |= extract_section_links(html, config.RESTAURANTS_SECTION)
-
     return links
-
-
-def fetch_listing(url):
-    """Download a listing page. If it fails, record that discovery is blind."""
-    html = download_page(url)
-
-    if html is None:
-        if url in REPORT.failed:
-            reason = REPORT.failed[url]
-        elif url in REPORT.gone:
-            reason = f"HTTP {REPORT.gone[url]}"
-        else:
-            reason = "not an HTML page"
-
-        REPORT.listing_failed[url] = reason
-
-    return html
-
-
-def rendered_links(renderer, url):
-    """Links found in a JavaScript-rendered copy of a listing page.
-
-    ``renderer`` is optional (see scrape_with_browser.BrowserRenderer). Any
-    problem returns an empty set: the browser is an extra, never a requirement.
-    """
-    if renderer is None:
-        return set()
-
-    try:
-        html = renderer.render(url)
-    except Exception as error:
-        print(f"Browser rendering failed for {url}: {error}")
-        return set()
-
-    if not html:
-        return set()
-
-    REPORT.rendered.append(url)
-    return extract_links(html, url)
 
 
 # --------------------------------------------------
@@ -636,8 +449,7 @@ def rendered_links(renderer, url):
 def discover_main_links():
     print("\nSTEP 1: DISCOVERING MAIN WEBSITE PAGES")
 
-    html = fetch_listing(BASE_URL)
-    links = extract_links(html, BASE_URL) if html else set()
+    links = discover_links_from_page(BASE_URL)
     links.add(BASE_URL)
 
     links = {
@@ -654,14 +466,11 @@ def discover_main_links():
 # DISCOVER RESTAURANTS
 # --------------------------------------------------
 
-def discover_restaurant_links(renderer=None):
+def discover_restaurant_links():
     print("\nSTEP 2: DISCOVERING RESTAURANT PAGES")
 
-    eat_url = BASE_URL + "/" + config.RESTAURANTS_SECTION
-
-    html = fetch_listing(eat_url)
-    links = extract_links(html, eat_url) if html else set()
-    links |= rendered_links(renderer, eat_url)
+    eat_url = BASE_URL + "/eat-and-drink"
+    links = discover_links_from_page(eat_url)
 
     restaurants = {
         url for url in links
@@ -682,21 +491,37 @@ def discover_restaurant_links(renderer=None):
 # DISCOVER INDIVIDUAL SHOPS
 # --------------------------------------------------
 
-def discover_shop_links(renderer=None):
+def discover_shop_links():
     print("\nSTEP 3: DISCOVERING INDIVIDUAL SHOP PAGES")
 
-    shops_url = BASE_URL + "/" + config.SHOPS_SECTION
-
-    # One download gives both the <a> links and the URLs hidden in embedded
-    # JSON (extract_links reads both).
-    html = fetch_listing(shops_url)
-    links = extract_links(html, shops_url) if html else set()
-    links |= rendered_links(renderer, shops_url)
+    shops_url = BASE_URL + "/shops"
+    links = discover_links_from_page(shops_url)
 
     shops = {
         url for url in links
         if is_shop_url(url)
     }
+
+    # Try common internal shop link patterns found in HTML.
+    html = download_page(shops_url)
+
+    if html:
+        patterns = [
+            r"/hammersmith/en/shops/[a-zA-Z0-9/_-]+",
+            r"/hammersmith/en/shop/[a-zA-Z0-9/_-]+",
+        ]
+
+        for pattern in patterns:
+            for match in re.finditer(pattern, html):
+                candidate = urljoin(
+                    "https://" + BASE_DOMAIN,
+                    match.group(0),
+                )
+
+                normalized = normalize_url(candidate)
+
+                if normalized and is_shop_url(normalized):
+                    shops.add(normalized)
 
     shops_url_normalized = normalize_url(shops_url)
     if shops_url_normalized:
@@ -709,10 +534,9 @@ def discover_shop_links(renderer=None):
 
     if not shops:
         print(
-            "No individual shop URLs were found. "
-            "The shop listing may be rendered by JavaScript (the optional "
-            "Playwright renderer can read it), or its individual shop URLs "
-            "may use a different route."
+            "No individual shop URLs were found in the static HTML. "
+            "The shop listing may be rendered by JavaScript, or its "
+            "individual shop URLs may use a different route."
         )
 
     return sorted(shops)
@@ -722,26 +546,10 @@ def discover_shop_links(renderer=None):
 # SCRAPE A COLLECTION
 # --------------------------------------------------
 
-def _file_matches_df(dataframe, path):
-    """True when ``path`` already holds exactly the CSV ``dataframe`` would write."""
-    path = Path(path)
-    if not path.exists():
-        return False
-    try:
-        existing = pd.read_csv(path).fillna("").astype(str)
-        new = dataframe.fillna("").astype(str)
-    except Exception:  # damaged/unreadable file: rewrite it like before
-        return False
-    return list(existing.columns) == list(new.columns) and existing.equals(new)
-
-
-def scrape_pages(urls, output_file, section_name, section="main"):
+def scrape_pages(urls, output_file, section_name):
     print(f"\n{section_name}")
 
     records = []
-
-    for url in urls:
-        REPORT.discovered[url] = section
 
     for index, url in enumerate(urls, start=1):
         print(f"[{index}/{len(urls)}] {url}")
@@ -764,20 +572,6 @@ def scrape_pages(urls, output_file, section_name, section="main"):
         dataframe = dataframe.drop_duplicates(
             subset="url"
         ).reset_index(drop=True)
-
-    # Safety: an empty result (for example during a network outage) must
-    # never overwrite a CSV that already holds data.
-    if dataframe.empty and Path(output_file).exists():
-        print(
-            "No pages were scraped; keeping the existing file: "
-            f"{output_file}"
-        )
-        return dataframe
-
-    # Avoid churn: do not rewrite the file when the content is identical.
-    if _file_matches_df(dataframe, output_file):
-        print(f"No changes: {Path(output_file).name} is already up to date.")
-        return dataframe
 
     dataframe.to_csv(
         output_file,
@@ -830,35 +624,7 @@ def report_content_quality(*dataframes):
 # MAIN
 # --------------------------------------------------
 
-def print_crawl_summary():
-    summary = REPORT.summary()
-
-    print("\nCRAWL SUMMARY")
-    print(f"Pages discovered:      {summary['discovered']}")
-    print(f"Downloaded OK:         {summary['downloaded_ok']}")
-    print(f"Failed downloads:      {len(summary['failed'])}")
-    print(f"Gone (HTTP 404/410):   {len(summary['gone'])}")
-    print(f"Listing pages failed:  {len(summary['listing_failed'])}")
-    print(f"Crawl complete:        {summary['is_complete']}")
-
-    for url, reason in summary["failed"].items():
-        print(f"  FAILED {url}: {reason}")
-
-    for url, reason in summary["listing_failed"].items():
-        print(f"  LISTING FAILED {url}: {reason}")
-
-
-def main(renderer=None):
-    """Run the full crawl and return REPORT.summary().
-
-    renderer: optional object with ``render(url) -> html`` used to read
-    JavaScript-rendered restaurant / shop listing pages (see
-    scrape_with_browser.BrowserRenderer). Without it, only the static HTML
-    is read, exactly as before.
-    """
-    install_retries()
-    REPORT.reset()
-
+def main():
     print("=" * 60)
     print("LIVAT HAMMERSMITH PUBLIC WEBSITE SCRAPER")
     print("=" * 60)
@@ -869,23 +635,20 @@ def main(renderer=None):
         main_links,
         MAIN_OUTPUT,
         "SCRAPING MAIN WEBSITE PAGES",
-        section="main",
     )
 
-    restaurant_links = discover_restaurant_links(renderer)
+    restaurant_links = discover_restaurant_links()
     restaurant_df = scrape_pages(
         restaurant_links,
         RESTAURANT_OUTPUT,
         "SCRAPING RESTAURANTS",
-        section="restaurants",
     )
 
-    shop_links = discover_shop_links(renderer)
+    shop_links = discover_shop_links()
     shop_df = scrape_pages(
         shop_links,
         SHOP_OUTPUT,
         "SCRAPING INDIVIDUAL SHOPS",
-        section="shops",
     )
 
     report_content_quality(
@@ -893,8 +656,6 @@ def main(renderer=None):
         restaurant_df,
         shop_df,
     )
-
-    print_crawl_summary()
 
     print("\nScraping completed.")
     print("Main pages:", MAIN_OUTPUT)
@@ -904,8 +665,6 @@ def main(renderer=None):
         "\nNext, we will combine the three CSV files "
         "without losing your existing data."
     )
-
-    return REPORT.summary()
 
 
 if __name__ == "__main__":
