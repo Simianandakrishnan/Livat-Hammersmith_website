@@ -284,9 +284,9 @@ class SiteUrlConfigTests(unittest.TestCase):
             self.assertNotEqual(out.returncode, 0, bad)
             self.assertIn("LIVAT_SITE_URL", out.stderr)
 
-    def test_app_uses_the_configured_site_url(self):
-        src = (PROJECT / "app.py").read_text(encoding="utf-8")
-        self.assertIn("SITE_URL = config.SITE_URL", src)
+    def test_api_uses_the_backend_data_directory_without_hardcoding_a_site(self):
+        src = (PROJECT / "app" / "main.py").read_text(encoding="utf-8")
+        self.assertIn('parents[1] / "livli_search_data_clean.csv"', src)
         self.assertNotIn("preprod.livli.com", src)
 
     def test_no_script_hard_codes_the_domain_except_the_one_default(self):

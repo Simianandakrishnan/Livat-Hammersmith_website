@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+.ai_cache/
+.cache/
+.refresh_staging/
+backups/
+search_logs/
+*.log
+.refresh.lock
