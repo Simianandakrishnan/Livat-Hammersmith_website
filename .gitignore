@@ -1,7 +1,0 @@
-.env
-livat_content.db
-search_logs/
-__pycache__/
-.ai_cache/
-frontend/.next/
-frontend/node_modules/
