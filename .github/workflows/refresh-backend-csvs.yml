@@ -18,7 +18,7 @@ jobs:
     timeout-minutes: 30
     defaults:
       run:
-        working-directory: ./github_backend
+        working-directory: ./backend
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
