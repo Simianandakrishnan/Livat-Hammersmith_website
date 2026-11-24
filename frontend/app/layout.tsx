@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Livat Hammersmith Search",
-  description: "Find shops, food, services and more at Livat Hammersmith.",
+  title: "Livat Hammersmith | Shops, Food & Things to Do",
+  description:
+    "Discover shops, restaurants, services, offers and events at Livat Hammersmith.",
 };
 
 export default function RootLayout({

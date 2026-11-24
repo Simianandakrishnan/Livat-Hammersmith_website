@@ -48,3 +48,17 @@ test("fuzzy Smart Search matches misspelled coffee to relevant listings", () => 
 
   assert.deepEqual(results.map((item) => item.title).sort(), ["Chamber 9", "Costa Coffee"]);
 });
+
+test("autocomplete searches listing descriptions and arbitrary terms", () => {
+  const listings = [
+    {
+      ...listing("Mobile World"),
+      description: "Repairs for phones and mobile devices",
+    },
+    listing("Pizza Place", "Food & Drink", "pizza italian pasta"),
+  ];
+
+  const results = autocompleteData(listings, "mobile repair");
+
+  assert.equal(results[0]?.title, "Mobile World");
+});

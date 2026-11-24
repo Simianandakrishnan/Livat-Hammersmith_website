@@ -166,7 +166,9 @@ function resolveIntent(query: string) {
 }
 
 function itemText(item: Listing) {
-  return normalize(`${item.title} ${item.category} ${item.labels} ${item.content}`);
+  return normalize(
+    `${item.title} ${item.category} ${item.labels} ${item.description} ${item.content}`,
+  );
 }
 
 function containsTerm(text: string, term: string) {
@@ -177,7 +179,7 @@ function containsTerm(text: string, term: string) {
 
 function scoreItem(item: Listing, query: string) {
   const title = normalize(item.title);
-  const content = normalize(`${item.url} ${item.content} ${item.labels}`);
+  const content = itemText(item);
   const normalizedQuery = normalize(query);
   let score = 0;
 
@@ -199,23 +201,47 @@ export function autocompleteData(listings: Listing[], query: string): SearchPage
   if (!normalized) return [];
 
   const terms = normalized.split(" ");
-  const titleMatches = listings.filter((item) => {
-    const titleWords = normalize(item.title).split(" ");
-    return terms.every((term) => titleWords.some((word) => word.startsWith(term)));
-  });
-  if (titleMatches.length) {
-    return titleMatches.sort((left, right) => {
-      const leftStarts = normalize(left.title).startsWith(normalized) ? 0 : 1;
-      const rightStarts = normalize(right.title).startsWith(normalized) ? 0 : 1;
-      return leftStarts - rightStarts || left.title.localeCompare(right.title);
-    });
-  }
+  const ranked = listings
+    .map((item) => {
+      const title = normalize(item.title);
+      const text = itemText(item);
+      let score = scoreItem(item, normalized);
+
+      if (title.startsWith(normalized)) score += 200;
+      else if (title.includes(normalized)) score += 100;
+
+      for (const term of terms) {
+        if (term.length < 2) continue;
+        if (title.split(" ").some((word) => word.startsWith(term))) score += 30;
+        else if (text.includes(term)) score += 12;
+        else {
+          const fuzzyMatch = text
+            .split(" ")
+            .some((word) => term.length >= 4 && similarity(term, word) >= 0.82);
+          if (fuzzyMatch) score += 8;
+        }
+      }
+
+      return { item, score };
+    })
+    .filter(({ score }) => score > 0)
+    .sort(
+      (left, right) =>
+        right.score - left.score ||
+        left.item.title.localeCompare(right.item.title),
+    )
+    .slice(0, normalized.length === 1 ? 12 : 8)
+    .map(({ item }) => item);
+
+  if (ranked.length) return ranked;
 
   const intent = resolveIntent(query);
   if (!intent) return [];
+
   return listings
     .filter((item) => intent.categories.includes(item.category))
-    .sort((left, right) => left.title.localeCompare(right.title));
+    .sort((left, right) => left.title.localeCompare(right.title))
+    .slice(0, 8);
 }
 
 export function normalSearch(listings: Listing[], query: string): SearchResponse {
@@ -257,12 +283,18 @@ export function smartSearch(listings: Listing[], query: string) {
   const intent = resolveIntent(query);
   if (intent) {
     const candidates = listings.filter((item) => intent.categories.includes(item.category));
-    const relevant = candidates.filter((item) => {
-      const text = itemText(item);
-      return intent.terms.some((term) => containsTerm(text, term));
-    });
-    const results = (relevant.length ? relevant : candidates)
-      .map((item) => ({ item, score: scoreItem(item, query) }))
+    const results = candidates
+      .map((item) => {
+        const text = itemText(item);
+        const directMatch = intent.terms.filter((term) =>
+          containsTerm(text, term),
+        ).length;
+        return {
+          item,
+          score: directMatch * 20 + scoreItem(item, query),
+        };
+      })
+      .filter(({ score }) => score > 0)
       .sort((left, right) => right.score - left.score || left.item.title.localeCompare(right.item.title))
       .map(({ item }) => item);
     return {
