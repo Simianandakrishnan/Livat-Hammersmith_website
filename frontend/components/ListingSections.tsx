@@ -1,4 +1,5 @@
-import type { SearchPage } from "@/lib/search";
+import { listings } from "@/lib/catalog";
+import { smartSearch, normalSearch, type SearchPage } from "@/lib/search";
 
 export function ListingCard({ page }: { page: SearchPage }) {
   return (
@@ -46,6 +47,16 @@ export function ListingCard({ page }: { page: SearchPage }) {
   );
 }
 
+const POPULAR_SUGGESTIONS = [
+  "IKEA",
+  "Coffee",
+  "Burger",
+  "Fashion",
+  "Supermarket",
+  "Pharmacy",
+  "Services",
+];
+
 export function SearchResults({
   query,
   mode,
@@ -60,6 +71,25 @@ export function SearchResults({
   onClear: () => void;
 }) {
   if (!query) return null;
+
+  function handleQuickSearch(tag: string, smart = false) {
+    if (smart) {
+      const res = smartSearch(listings, tag);
+      window.dispatchEvent(
+        new CustomEvent("livat-search", {
+          detail: { mode: "smart", query: tag, note: res.note, results: res.results },
+        })
+      );
+    } else {
+      const res = normalSearch(listings, tag);
+      window.dispatchEvent(
+        new CustomEvent("livat-search", {
+          detail: { mode: "search", query: tag, note: null, results: res.results },
+        })
+      );
+    }
+  }
+
   return (
     <section className="bg-livat-cream px-5 py-12 lg:px-8" aria-live="polite">
       <div className="mx-auto max-w-[1440px]">
@@ -69,26 +99,102 @@ export function SearchResults({
               {mode === "smart" ? "SMART SEARCH" : "SEARCH"}
             </p>
             <h2 className="font-display text-3xl font-bold text-livat-purple">
-              Results for “{query}”
+              {results.length > 0 ? `Results for “${query}”` : `No Results for “${query}”`}
             </h2>
             {note && <p className="mt-2 text-sm text-livat-ink/60">{note}</p>}
           </div>
           <button
-            className="shrink-0 text-sm font-bold text-livat-purple"
+            className="shrink-0 rounded-full border border-livat-purple/20 bg-white px-4 py-2 text-sm font-bold text-livat-purple shadow-sm transition hover:bg-livat-purple hover:text-white"
             onClick={onClear}
             type="button"
           >
-            Clear results
+            Clear results ✕
           </button>
         </div>
+
         {results.length ? (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {results.map((page) => <ListingCard key={page.url} page={page} />)}
           </div>
         ) : (
-          <p className="rounded-2xl bg-white p-6 text-livat-ink/60">
-            No matches this time. Try another word or browse a category below.
-          </p>
+          /* Enhanced Empty State / Error Scenario */
+          <div className="overflow-hidden rounded-[28px] border border-livat-purple/10 bg-white p-8 shadow-sm md:p-12">
+            <div className="mx-auto max-w-2xl text-center">
+              {/* Illustration icon */}
+              <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-tr from-[#f1effb] to-[#fff3cc] text-livat-purple shadow-inner">
+                <svg
+                  className="h-10 w-10 text-livat-purple/75"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.3-4.3" />
+                  <line x1="8" y1="11" x2="14" y2="11" />
+                </svg>
+              </div>
+
+              <h3 className="font-display text-2xl font-bold text-livat-ink md:text-3xl">
+                We couldn't find matches for “{query}”
+              </h3>
+              <p className="mt-3 text-sm leading-6 text-livat-ink/65 md:text-base">
+                Don't worry! Double-check your spelling, try fewer keywords, or browse our popular suggestions below.
+              </p>
+
+              {/* Troubleshooting Tips */}
+              <div className="mt-6 rounded-2xl bg-livat-cream/70 p-4 text-left text-xs text-livat-ink/75 sm:text-sm">
+                <p className="font-bold text-livat-purple">Helpful Search Tips:</p>
+                <ul className="mt-2 list-inside list-disc space-y-1">
+                  <li>Check for simple typos or alternate spellings.</li>
+                  <li>Use broader terms (e.g., search <strong>“food”</strong> instead of a specific brand name).</li>
+                  <li>Try searching by store type, such as <strong>“cafe”</strong>, <strong>“clothes”</strong>, or <strong>“shoes”</strong>.</li>
+                </ul>
+              </div>
+
+              {/* Quick suggestions pills */}
+              <div className="mt-8">
+                <p className="text-xs font-bold uppercase tracking-wider text-livat-purple/60">
+                  Try Searching For:
+                </p>
+                <div className="mt-3 flex flex-wrap justify-center gap-2">
+                  {POPULAR_SUGGESTIONS.map((tag) => (
+                    <button
+                      key={tag}
+                      type="button"
+                      onClick={() => handleQuickSearch(tag, true)}
+                      className="rounded-full border border-livat-purple/15 bg-white px-4 py-2 text-xs font-semibold text-livat-purple transition hover:border-livat-purple hover:bg-livat-purple hover:text-white hover:shadow-sm"
+                    >
+                      {tag} ↗
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
+                {mode === "search" && (
+                  <button
+                    type="button"
+                    onClick={() => handleQuickSearch(query, true)}
+                    className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-livat-purple to-[#4a3f9f] px-6 py-3 text-sm font-bold text-white shadow-md transition hover:scale-105"
+                  >
+                    <span>✨ Try Smart Search for “{query}”</span>
+                  </button>
+                )}
+                <a
+                  href="#services"
+                  className="inline-flex items-center gap-2 rounded-full border border-livat-purple/20 bg-livat-cream px-6 py-3 text-sm font-bold text-livat-purple transition hover:bg-livat-purple/10"
+                >
+                  <span>Browse All Categories</span>
+                  <span aria-hidden="true">↓</span>
+                </a>
+              </div>
+            </div>
+          </div>
         )}
       </div>
     </section>

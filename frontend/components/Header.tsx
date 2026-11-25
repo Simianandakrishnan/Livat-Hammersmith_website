@@ -218,7 +218,10 @@ export default function Header() {
                   </button>
                 ))
               ) : (
-                <p className="px-3 py-4 text-sm text-livat-ink/55">No direct matches. Try Smart Search.</p>
+                <div className="px-3 py-3 text-center">
+                  <p className="text-sm font-semibold text-livat-ink/75">No direct store matches</p>
+                  <p className="mt-0.5 text-xs text-livat-ink/50">Click Smart Search below to match categories or intent.</p>
+                </div>
               )}
               <button
                 className="mt-1 flex w-full items-center justify-between rounded-xl bg-livat-purple px-4 py-3 text-left text-sm text-white"
