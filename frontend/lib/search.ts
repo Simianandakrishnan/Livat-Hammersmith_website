@@ -115,6 +115,10 @@ export function normalize(value: string) {
     .trim();
 }
 
+export function collapseRepeated(str: string): string {
+  return str.replace(/(.)\1{2,}/g, (_match, char) => char + char);
+}
+
 function editDistance(left: string, right: string) {
   const previous = Array.from({ length: right.length + 1 }, (_, index) => index);
   for (let row = 1; row <= left.length; row += 1) {
@@ -140,23 +144,51 @@ function similarity(left: string, right: string) {
 
 function resolveIntent(query: string) {
   const normalized = normalize(query);
-  const tokens = normalized.split(" ").filter(Boolean);
+  const collapsed = collapseRepeated(normalized);
+  const queryVariants = Array.from(new Set([normalized, collapsed]));
 
-  for (const intent of INTENTS) {
-    if (intent.aliases.some((alias) => normalized === normalize(alias))) {
-      return intent;
+  for (const q of queryVariants) {
+    for (const intent of INTENTS) {
+      if (intent.aliases.some((alias) => q === normalize(alias))) {
+        return intent;
+      }
     }
   }
 
+  const rawTokens = normalized.split(" ").filter(Boolean);
+  const collapsedTokens = collapsed.split(" ").filter(Boolean);
+  const tokens = Array.from(new Set([...rawTokens, ...collapsedTokens]));
+
   let best: { intent: SearchIntent; score: number } | undefined;
   for (const token of tokens) {
-    if (token.length < 4) continue;
+    if (token.length < 3) continue;
     for (const intent of INTENTS) {
       for (const alias of intent.aliases) {
         const normalizedAlias = normalize(alias);
         if (normalizedAlias.includes(" ")) continue;
+
+        // 1. Prefix match (e.g. "piz" is prefix of "pizza", "cof" is prefix of "coffee")
+        if (normalizedAlias.startsWith(token) && token.length >= 3) {
+          const prefixScore = 0.85 + (token.length / normalizedAlias.length) * 0.1;
+          if (!best || prefixScore > best.score) {
+            best = { intent, score: prefixScore };
+          }
+          continue;
+        }
+
+        // 2. Token starts with alias (e.g. "pizzas" starts with "pizza")
+        if (token.startsWith(normalizedAlias) && normalizedAlias.length >= 4) {
+          const score = 0.9;
+          if (!best || score > best.score) {
+            best = { intent, score };
+          }
+          continue;
+        }
+
+        // 3. Fuzzy Levenshtein similarity (e.g. "pizaa", "pizzza", "coffe", "burgur")
         const score = similarity(token, normalizedAlias);
-        if (score >= 0.8 && (!best || score > best.score)) {
+        const threshold = token.length <= 4 ? 0.72 : 0.68;
+        if (score >= threshold && (!best || score > best.score)) {
           best = { intent, score };
         }
       }
@@ -181,17 +213,28 @@ function scoreItem(item: Listing, query: string) {
   const title = normalize(item.title);
   const content = itemText(item);
   const normalizedQuery = normalize(query);
+  const collapsed = collapseRepeated(normalizedQuery);
   let score = 0;
 
-  if (title === normalizedQuery) score += 100;
-  if (title.startsWith(normalizedQuery)) score += 50;
-  if (title.includes(normalizedQuery)) score += 30;
-  if (content.includes(normalizedQuery)) score += 10;
+  if (title === normalizedQuery || title === collapsed) score += 100;
+  if (title.startsWith(normalizedQuery) || title.startsWith(collapsed)) score += 50;
+  if (title.includes(normalizedQuery) || title.includes(collapsed)) score += 30;
+  if (content.includes(normalizedQuery) || content.includes(collapsed)) score += 10;
 
-  for (const term of normalizedQuery.split(" ")) {
-    if (term.length < 2) continue;
+  const terms = Array.from(new Set([
+    ...normalizedQuery.split(" "),
+    ...collapsed.split(" "),
+  ])).filter((term) => term.length >= 2);
+
+  for (const term of terms) {
     if (title.split(" ").some((word) => word.startsWith(term))) score += 12;
     else if (content.split(" ").some((word) => word.startsWith(term))) score += 4;
+    else {
+      // Direct typo similarity against store title words (e.g., "primrk" -> "Primark")
+      const titleWords = title.split(" ");
+      const bestSim = Math.max(0, ...titleWords.map((word) => similarity(term, word)));
+      if (bestSim >= 0.72) score += Math.round(25 * bestSim);
+    }
   }
   return score;
 }
@@ -200,25 +243,38 @@ export function autocompleteData(listings: Listing[], query: string): SearchPage
   const normalized = normalize(query);
   if (!normalized) return [];
 
-  const terms = normalized.split(" ");
+  const collapsed = collapseRepeated(normalized);
+  const terms = Array.from(
+    new Set([...normalized.split(" "), ...collapsed.split(" ")])
+  ).filter((term) => term.length >= 2);
+
   const ranked = listings
     .map((item) => {
       const title = normalize(item.title);
       const text = itemText(item);
       let score = scoreItem(item, normalized);
+      if (collapsed !== normalized) {
+        score = Math.max(score, scoreItem(item, collapsed));
+      }
 
-      if (title.startsWith(normalized)) score += 200;
-      else if (title.includes(normalized)) score += 100;
+      if (title.startsWith(normalized) || title.startsWith(collapsed)) score += 200;
+      else if (title.includes(normalized) || title.includes(collapsed)) score += 100;
 
       for (const term of terms) {
         if (term.length < 2) continue;
         if (title.split(" ").some((word) => word.startsWith(term))) score += 30;
         else if (text.includes(term)) score += 12;
         else {
-          const fuzzyMatch = text
-            .split(" ")
-            .some((word) => term.length >= 4 && similarity(term, word) >= 0.82);
-          if (fuzzyMatch) score += 8;
+          const titleWords = title.split(" ");
+          const bestTitleSim = Math.max(0, ...titleWords.map((word) => similarity(term, word)));
+          if (bestTitleSim >= 0.72) {
+            score += Math.round(40 * bestTitleSim);
+          } else {
+            const fuzzyMatch = text
+              .split(" ")
+              .some((word) => term.length >= 4 && similarity(term, word) >= 0.8);
+            if (fuzzyMatch) score += 8;
+          }
         }
       }
 
@@ -238,18 +294,34 @@ export function autocompleteData(listings: Listing[], query: string): SearchPage
   const intent = resolveIntent(query);
   if (!intent) return [];
 
-  return listings
-    .filter((item) => intent.categories.includes(item.category))
-    .sort((left, right) => left.title.localeCompare(right.title))
-    .slice(0, 8);
+  const candidates = listings.filter((item) => intent.categories.includes(item.category));
+  const scored = candidates.map((item) => {
+    const text = itemText(item);
+    const matches = intent.terms.filter((term) => containsTerm(text, term) || text.includes(term)).length;
+    return { item, matches, score: matches * 20 + scoreItem(item, query) };
+  });
+
+  const hasSpecific = scored.some((s) => s.matches > 0 || s.score > 0);
+  return (hasSpecific ? scored.filter((s) => s.matches > 0 || s.score > 0) : scored)
+    .sort((left, right) => right.score - left.score || left.item.title.localeCompare(right.item.title))
+    .slice(0, 8)
+    .map(({ item }) => item);
 }
 
 export function normalSearch(listings: Listing[], query: string): SearchResponse {
-  const results = listings
+  let results = listings
     .map((item) => ({ item, score: scoreItem(item, query) }))
     .filter(({ score }) => score > 0)
     .sort((left, right) => right.score - left.score || left.item.title.localeCompare(right.item.title))
     .map(({ item }) => item);
+
+  // If normal search found 0 results, seamlessly fallback to typo/intent search
+  if (!results.length) {
+    const smart = smartSearch(listings, query);
+    if (smart.results.length) {
+      results = smart.results;
+    }
+  }
 
   return {
     query,
@@ -265,16 +337,18 @@ export function normalSearch(listings: Listing[], query: string): SearchResponse
 
 export function smartSearch(listings: Listing[], query: string) {
   const normalized = normalize(query);
-  const compactQuery = normalized.replace(/ /g, "");
+  const collapsed = collapseRepeated(normalized);
+  const compactQuery = collapsed.replace(/ /g, "");
+
   if (compactQuery.length <= 2) {
     const results = listings
       .filter((item) => {
         const title = normalize(item.title);
-        return title.split(" ").some((word) => word.startsWith(normalized));
+        return title.split(" ").some((word) => word.startsWith(compactQuery));
       })
       .sort((left, right) => {
-        const leftStarts = normalize(left.title).startsWith(normalized) ? 0 : 1;
-        const rightStarts = normalize(right.title).startsWith(normalized) ? 0 : 1;
+        const leftStarts = normalize(left.title).startsWith(compactQuery) ? 0 : 1;
+        const rightStarts = normalize(right.title).startsWith(compactQuery) ? 0 : 1;
         return leftStarts - rightStarts || left.title.localeCompare(right.title);
       });
     return { note: `Showing listings whose name starts with "${query.trim()}".`, pending: false, results };
@@ -283,28 +357,38 @@ export function smartSearch(listings: Listing[], query: string) {
   const intent = resolveIntent(query);
   if (intent) {
     const candidates = listings.filter((item) => intent.categories.includes(item.category));
-    const results = candidates
-      .map((item) => {
-        const text = itemText(item);
-        const directMatch = intent.terms.filter((term) =>
-          containsTerm(text, term),
-        ).length;
-        return {
-          item,
-          score: directMatch * 20 + scoreItem(item, query),
-        };
-      })
-      .filter(({ score }) => score > 0)
+    const scoredCandidates = candidates.map((item) => {
+      const text = itemText(item);
+      const directMatch = intent.terms.filter((term) =>
+        containsTerm(text, term) || text.includes(term),
+      ).length;
+      return {
+        item,
+        directMatch,
+        score: directMatch * 20 + scoreItem(item, query),
+      };
+    });
+
+    const hasSpecificMatch = scoredCandidates.some((c) => c.directMatch > 0 || c.score > 0);
+    const results = (hasSpecificMatch
+      ? scoredCandidates.filter((c) => c.directMatch > 0 || c.score > 0)
+      : scoredCandidates
+    )
       .sort((left, right) => right.score - left.score || left.item.title.localeCompare(right.item.title))
       .map(({ item }) => item);
+
     return {
-      note: `Fuzzy search focused on ${intent.categories.join(" and ")} listings.`,
+      note: `Smart Search matched ${intent.categories.join(" and ")} listings for “${query.trim()}”.`,
       pending: false,
       results,
     };
   }
 
-  const queryTerms = normalized.split(" ").filter((term) => term.length >= 2);
+  const queryTerms = Array.from(new Set([
+    ...normalized.split(" "),
+    ...collapsed.split(" "),
+  ])).filter((term) => term.length >= 2);
+
   const ranked = listings
     .map((item) => {
       const text = itemText(item);
@@ -319,5 +403,5 @@ export function smartSearch(listings: Listing[], query: string) {
     .sort((left, right) => right.score - left.score || left.item.title.localeCompare(right.item.title))
     .map(({ item }) => item);
 
-  return { note: "Fuzzy search matched listing names and descriptions.", pending: false, results: ranked };
+  return { note: `Fuzzy search matched results for “${query.trim()}”.`, pending: false, results: ranked };
 }

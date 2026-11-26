@@ -62,3 +62,30 @@ test("autocomplete searches listing descriptions and arbitrary terms", () => {
 
   assert.equal(results[0]?.title, "Mobile World");
 });
+
+test("autocomplete and smartSearch match repeated letter typos and short prefixes like piz and pizzzz", () => {
+  const listings = [
+    listing("Chamber 9", "Food & Drink", "food drink coffee"),
+    listing("Costa Coffee", "Food & Drink", "food drink coffee"),
+    listing("Wasabi", "Food & Drink", "food drink food"),
+    listing("Primark", "Shops", "shops fashion clothes"),
+  ];
+
+  // Test "piz" and "pizzzz" in autocomplete
+  const autoPiz = autocompleteData(listings, "piz");
+  assert.ok(autoPiz.length > 0);
+  assert.ok(autoPiz.every((item) => item.category === "Food & Drink"));
+
+  const autoPizzzz = autocompleteData(listings, "pizzzz");
+  assert.ok(autoPizzzz.length > 0);
+  assert.ok(autoPizzzz.every((item) => item.category === "Food & Drink"));
+
+  // Test store name typo in autocomplete
+  const autoWasabi = autocompleteData(listings, "wazabi");
+  assert.equal(autoWasabi[0]?.title, "Wasabi");
+
+  // Test "pizzzz" in smartSearch
+  const smartPizzzz = smartSearch(listings, "pizzzz").results;
+  assert.ok(smartPizzzz.length > 0);
+  assert.ok(smartPizzzz.every((item) => item.category === "Food & Drink"));
+});
