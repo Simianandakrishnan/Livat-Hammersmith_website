@@ -35,72 +35,114 @@ type SearchIntent = {
 const INTENTS: SearchIntent[] = [
   {
     categories: ["Food & Drink"],
-    aliases: ["pizza", "pizzas", "italian", "pasta"],
+    aliases: [
+      "pizza", "pizzas", "italian", "pasta", "spaghetti", "lasagna", "calzone", "garlic bread"
+    ],
     terms: ["pizza", "italian", "pasta", "restaurant", "food"],
   },
   {
     categories: ["Food & Drink"],
-    aliases: ["sushi", "japanese", "asian", "ramen", "noodles"],
-    terms: ["sushi", "japanese", "asian", "ramen", "noodles", "wasabi"],
+    aliases: [
+      "sushi", "japanese", "asian", "ramen", "noodles", "bento", "katsu", "curry", "rice", "teriyaki", "wasabi"
+    ],
+    terms: ["sushi", "japanese", "asian", "ramen", "noodles", "wasabi", "food"],
   },
   {
     categories: ["Food & Drink"],
-    aliases: ["coffee", "cafe", "cafes", "espresso", "latte", "tea", "chai"],
+    aliases: [
+      "coffee", "cafe", "cafes", "espresso", "latte", "cappuccino", "americano", "flat white", "mocha", "tea", "chai",
+      "croissant", "pastry", "muffin", "cake", "bakery", "cookie", "starbucks", "costa"
+    ],
     terms: ["coffee", "cafe", "espresso", "latte", "tea", "chai"],
   },
   {
     categories: ["Food & Drink"],
-    aliases: ["burger", "burgers", "restaurant", "restaurants", "food", "eat", "eating", "lunch", "dinner", "breakfast", "brunch", "dessert", "cake", "sandwich", "chicken", "steak"],
+    aliases: [
+      "burger", "burgers", "mcdonalds", "kfc", "nandos", "restaurant", "restaurants", "food", "eat", "eating",
+      "lunch", "dinner", "breakfast", "brunch", "dessert", "sandwich", "wrap", "salad", "chicken", "steak", "takeaway", "fast food"
+    ],
     terms: ["food", "restaurant", "eat", "dining", "burger", "pizza"],
   },
   {
     categories: ["Shops"],
-    aliases: ["trainers", "sneakers", "shoes", "footwear", "boots", "sandals"],
-    terms: ["footwear", "shoes", "trainers", "sport"],
+    aliases: [
+      "puma", "nike", "adidas", "reebok", "asics", "new balance", "under armour", "vans", "converse", "jordan", "fila", "crocs", "timberland",
+      "trainers", "sneakers", "shoes", "footwear", "boots", "sandals", "runners", "cleats",
+      "sportswear", "sport", "sports", "gym", "fitness", "tracksuit", "football", "running", "yoga", "athletic"
+    ],
+    terms: ["sport", "footwear", "shoes", "trainers", "menswear"],
   },
   {
     categories: ["Shops"],
-    aliases: ["sportswear", "sport", "sports", "gym", "fitness", "football", "running", "yoga"],
-    terms: ["sport", "sports", "trainers", "sportswear"],
+    aliases: [
+      "apple", "iphone", "samsung", "android", "pixel", "ipad", "macbook", "laptop", "tablet",
+      "phone", "mobile", "electronics", "headphones", "earphones", "airpods", "charger", "cable", "sim", "broadband", "5g"
+    ],
+    terms: ["electronic", "media", "phone"],
   },
   {
     categories: ["Shops"],
-    aliases: ["clothes", "clothing", "fashion", "apparel", "dress", "jeans", "shirt", "jacket"],
-    terms: ["fashion", "clothes", "womenswear", "menswear"],
+    aliases: [
+      "zara", "topshop", "asos", "shein", "clothes", "clothing", "fashion", "apparel", "dress", "jeans", "shirt", "tshirt", "t-shirt", "jacket", "coat",
+      "hoodie", "sweater", "cardigan", "trousers", "pants", "shorts", "skirt", "blazer", "suit", "underwear", "socks", "lingerie", "swimwear", "bag", "handbag", "purse"
+    ],
+    terms: ["fashion", "clothes", "womenswear", "menswear", "childrenswear"],
   },
   {
     categories: ["Shops"],
-    aliases: ["phone", "mobile", "electronics", "laptop", "headphones", "charger"],
-    terms: ["phone", "mobile", "electronics"],
+    aliases: [
+      "ikea", "furniture", "sofa", "couch", "bed", "mattress", "pillow", "table", "chair", "desk", "wardrobe",
+      "kitchen", "homeware", "decor", "home decor", "lamp", "lighting", "curtains", "rug", "cushion", "mirror", "plants", "candle"
+    ],
+    terms: ["home", "decor", "furniture"],
   },
   {
     categories: ["Shops"],
-    aliases: ["bank", "banks", "banking", "atm", "money", "mortgage", "savings"],
-    terms: ["bank", "banking"],
-  },
-  {
-    categories: ["Shops"],
-    aliases: ["grocery", "groceries", "supermarket", "vegetables", "fruit", "milk", "bread"],
+    aliases: [
+      "grocery", "groceries", "supermarket", "market", "vegetables", "fruit", "milk", "bread", "butter", "cheese", "eggs", "meat", "chicken",
+      "snacks", "chips", "crisps", "chocolates", "sweets", "candy", "cookies", "water", "juice", "soda", "coke", "wine", "beer"
+    ],
     terms: ["grocery", "supermarket"],
   },
   {
     categories: ["Shops"],
-    aliases: ["pharmacy", "chemist", "medicine", "optician", "glasses", "eyewear"],
-    terms: ["pharmacy", "optician", "glasses"],
+    aliases: [
+      "optician", "optometry", "glasses", "spectacles", "sunglasses", "ray-ban", "rayban", "frames", "contact lenses", "eye test", "eyes", "vision",
+      "pharmacy", "chemist", "medicine", "eyewear", "hearing"
+    ],
+    terms: ["optometry", "pharmacy", "glasses"],
   },
   {
     categories: ["Shops"],
-    aliases: ["perfume", "fragrance", "aftershave", "cologne"],
+    aliases: [
+      "perfume", "perfumes", "fragrance", "fragrances", "aftershave", "cologne", "scent", "chanel", "dior", "gucci", "armani", "ysl", "beauty", "makeup", "cosmetics", "lipstick"
+    ],
     terms: ["perfumery", "perfume", "fragrance"],
   },
   {
     categories: ["Shops"],
-    aliases: ["furniture", "sofa", "kitchen", "homeware", "decor", "lamp"],
-    terms: ["home", "decor", "furniture"],
+    aliases: [
+      "bank", "banks", "banking", "atm", "cash", "money", "deposit", "withdraw", "mortgage", "loan", "savings", "account", "currency", "exchange"
+    ],
+    terms: ["bank", "banking"],
+  },
+  {
+    categories: ["Shops"],
+    aliases: [
+      "gym", "yoga", "pilates", "fitness", "workout", "exercise", "reformer", "training", "wellness"
+    ],
+    terms: ["wellness", "health", "sport"],
+  },
+  {
+    categories: ["Shops"],
+    aliases: [
+      "tools", "drill", "diy", "sewing machine", "carpet cleaner", "projector", "lawnmower", "equipment", "borrow", "rental"
+    ],
+    terms: ["other"],
   },
   {
     categories: ["Services"],
-    aliases: ["service", "services", "help"],
+    aliases: ["service", "services", "help", "information", "centre"],
     terms: ["services"],
   },
 ];
@@ -378,7 +420,7 @@ export function smartSearch(listings: Listing[], query: string) {
       .map(({ item }) => item);
 
     return {
-      note: `Smart Search matched ${intent.categories.join(" and ")} listings for “${query.trim()}”.`,
+      note: `Showing stores at Livat Hammersmith that offer products related to “${query.trim()}”.`,
       pending: false,
       results,
     };

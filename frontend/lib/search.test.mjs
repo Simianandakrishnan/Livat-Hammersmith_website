@@ -89,3 +89,19 @@ test("autocomplete and smartSearch match repeated letter typos and short prefixe
   assert.ok(smartPizzzz.length > 0);
   assert.ok(smartPizzzz.every((item) => item.category === "Food & Drink"));
 });
+
+test("autocomplete and search suggest relevant stores for unlisted products like puma or nike", () => {
+  const listings = [
+    listing("Foot Locker", "Shops", "shops footwear menswear"),
+    listing("JD Sports", "Shops", "shops sport"),
+    listing("Costa Coffee", "Food & Drink", "food drink coffee"),
+  ];
+
+  const pumaResults = autocompleteData(listings, "puma");
+  assert.ok(pumaResults.length > 0);
+  assert.ok(pumaResults.some((item) => item.title === "Foot Locker" || item.title === "JD Sports"));
+
+  const smartPuma = smartSearch(listings, "puma").results;
+  assert.ok(smartPuma.length > 0);
+  assert.ok(smartPuma.some((item) => item.title === "Foot Locker" || item.title === "JD Sports"));
+});
