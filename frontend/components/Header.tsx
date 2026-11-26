@@ -23,7 +23,7 @@ export default function Header() {
   const [activeSuggestion, setActiveSuggestion] = useState(-1);
   const [searchResults, setSearchResults] = useState<SearchResponse | null>(null);
   const [smartResults, setSmartResults] = useState<SmartResults | null>(null);
-  const [greeting, setGreeting] = useState("TODAY");
+  const [greeting, setGreeting] = useState({ word: "BRIGHT", day: "TODAY" });
   const [isHeaderVisible, setIsHeaderVisible] = useState(true);
 
   useEffect(() => {
@@ -61,8 +61,25 @@ export default function Header() {
   }, []);
 
   useEffect(() => {
-    const weekday = new Intl.DateTimeFormat("en-GB", { weekday: "long" }).format(new Date());
-    setGreeting(weekday.toUpperCase());
+    const now = new Date();
+    const dayIndex = now.getDay(); // 0 is Sunday, 1 is Monday, etc.
+    const weekday = new Intl.DateTimeFormat("en-GB", { weekday: "long" }).format(now).toUpperCase();
+
+    // Distinct positive greeting words for each day of the week
+    const DAY_GREETINGS: Record<number, string> = {
+      0: "SUNNY",      // Sunday
+      1: "BRIGHT",     // Monday
+      2: "TERRIFIC",   // Tuesday
+      3: "WONDERFUL",  // Wednesday
+      4: "THRIVING",   // Thursday
+      5: "FABULOUS",   // Friday
+      6: "SUPER",      // Saturday
+    };
+
+    setGreeting({
+      word: DAY_GREETINGS[dayIndex] || "JOYFUL",
+      day: weekday,
+    });
   }, []);
 
   useEffect(() => {
@@ -148,8 +165,8 @@ export default function Header() {
                 <path d="M8 0.8 9.7 6.3 15.2 8l-5.5 1.7L8 15.2l-1.7-5.5L.8 8l5.5-1.7L8 .8Z" />
               </svg>
             </span>
-            <span className="greeting-text-happy">HAPPY</span>
-            <span className="greeting-text-day">{greeting}</span>
+            <span className="greeting-text-prefix">{greeting.word}</span>
+            <span className="greeting-text-day">{greeting.day}</span>
           </div>
         </div>
         <nav className="hidden flex-1 items-center justify-center gap-5 xl:flex" aria-label="Primary navigation">

@@ -44,7 +44,9 @@ body {
   align-items: center;
   justify-content: center;
   gap: 2px;
-  width: 130px;
+  min-width: 135px;
+  width: max-content;
+  padding: 6px 14px;
   height: 52px;
   border-radius: 16px;
   background: linear-gradient(135deg, #ffd700 0%, #ffb300 50%, #ff9500 100%);
@@ -67,20 +69,25 @@ body {
   animation: sparkle-spin 3s ease-in-out infinite;
 }
 
+.greeting-text-prefix,
 .greeting-text-happy {
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 800;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
+  line-height: 1.1;
+  white-space: nowrap;
 }
 
 .greeting-text-day {
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 900;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
+  line-height: 1.1;
+  white-space: nowrap;
 }
 
 @keyframes badge-entrance {
