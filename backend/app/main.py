@@ -13,6 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 import cache_manager
+import shop_logos
 from app.search import ai_search, main_category, search_data, title_of
 
 DATA_FILE = Path(__file__).resolve().parents[1] / "livli_search_data_clean.csv"
@@ -69,7 +70,7 @@ def _read_search_csv() -> pd.DataFrame:
     return data.drop_duplicates(subset=["url"], keep="first").reset_index(drop=True)
 
 
-def _to_result(row: pd.Series) -> SearchResult:
+def _to_result(row: pd.Series, image_map: dict[str, str]) -> SearchResult:
     title = title_of(row)
     content = re.sub(r"\s+", " ", str(row.get("content", "")).strip())
     description = re.sub(r"https?://\S+", "", content).strip()
@@ -81,12 +82,17 @@ def _to_result(row: pd.Series) -> SearchResult:
     status = str(row.get("content_status", "")).strip().lower()
     category = main_category(row)
     labels = re.sub(r"[^a-z0-9]+", " ", f"{category} {title}".lower()).strip()
+    url = str(row.get("url", "")).strip()
+    image_url = shop_logos.clean_image_url(str(row.get("image_url", "")), url) or ""
+    if not image_url:
+        image_url = image_map.get(shop_logos.page_key(url), "")
     return SearchResult(
         title=title,
         category=category,
-        url=str(row.get("url", "")).strip(),
+        url=url,
         description=description,
         content=content,
+        imageUrl=image_url,
         labels=labels,
         active=bool(title) and status not in INACTIVE_STATUSES,
     )
@@ -109,7 +115,9 @@ def _search(query: str, mode: Literal["normal", "smart"], limit: int) -> SearchR
     else:
         results = search_data(data, normalized_query).head(limit)
 
-    items = [_to_result(row) for _, row in results.iterrows()]
+    image_map = shop_logos.read_logo_file()
+    image_map.update(shop_logos.read_photo_file())
+    items = [_to_result(row, image_map) for _, row in results.iterrows()]
     return SearchResponse(
         query=normalized_query,
         resultCount=len(items),

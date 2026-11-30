@@ -36,11 +36,14 @@ jobs:
           LIVAT_REDIS: "0"
         run: python refresh_pipeline.py --no-browser
 
+      - name: Refresh shop images
+        run: python shop_logos.py
+
       - name: Commit changed CSVs
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- livli_pages.csv livli_restaurants.csv livli_restaurant_pages.csv livli_restaurant_pages_browser.csv livli_search_data.csv livli_search_data_browser.csv livli_search_data_clean.csv livli_shop_pages.csv
+          git add -- livli_pages.csv livli_restaurants.csv livli_restaurant_pages.csv livli_restaurant_pages_browser.csv livli_search_data.csv livli_search_data_browser.csv livli_search_data_clean.csv livli_shop_pages.csv shop_logos.json
           if git diff --cached --quiet; then
             echo "No CSV changes to commit."
             exit 0

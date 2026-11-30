@@ -1,0 +1,43 @@
+{
+  "built_at": 1795968918,
+  "logos": {
+    "https://preprod.livli.com/hammersmith/en/eat-and-drink/chamber9": "https://images.ctfassets.net/vy8x7x5kxmef/72lGL5tq9Fgm8wbzQgAqhd/7480de344ecd1f8aabf7a6251b86fae3/Screenshot_2025-06-17_153900.png",
+    "https://preprod.livli.com/hammersmith/en/eat-and-drink/swedish-deli": "https://images.ctfassets.net/vy8x7x5kxmef/7poxUqt7vsQL4DtQ10Q07j/796301930e06ad58abb3a3111008b94a/Global_Brand_IKEA_logo.jpg",
+    "https://preprod.livli.com/hammersmith/en/eat-and-drink/wasabi": "https://images.ctfassets.net/vy8x7x5kxmef/2VqQopVgsgRHt6fDUL3fuq/d98032432beab4ed0f140503fbdf304b/wasabi_logo_800x800.jpg",
+    "https://preprod.livli.com/hammersmith/en/shops/atelier100": "https://images.ctfassets.net/vy8x7x5kxmef/5fJYyO6nHVXVrLMoctFbnR/2463933cd4ce014c8bb9712669bfccb2/Hammersmith_store_atelier100_cover.jpg",
+    "https://preprod.livli.com/hammersmith/en/shops/bluebird-1": "https://images.ctfassets.net/vy8x7x5kxmef/6VH7vVqPqi68ybMzORVVJc/08fb2c852837ab8b24db6e0007c3cf6e/logo_bluebird_2019.jpg",
+    "https://preprod.livli.com/hammersmith/en/shops/clarks": "https://images.ctfassets.net/vy8x7x5kxmef/1YwfAtYR8tYMt1QmOlFaDx/86e8e2bb052b9f9902aeb3cf9129396d/clarks_logo_800x800.jpg",
+    "https://preprod.livli.com/hammersmith/en/shops/ee": "https://images.ctfassets.net/vy8x7x5kxmef/2AWrAIh6eYPnQsXnbfgQK4/0af3e9fdb92231b11474f9972c569b89/ee_logo_800x800.jpg",
+    "https://preprod.livli.com/hammersmith/en/shops/foot-locker": "https://images.ctfassets.net/vy8x7x5kxmef/7jKhA4DzbQn9T7tiGOkuJZ/89acff6cb7f3b7e3925d211622cf2572/footlocker_logo_800x800.jpg",
+    "https://preprod.livli.com/hammersmith/en/shops/frame-updated": "https://images.ctfassets.net/vy8x7x5kxmef/kt199R6BjrWQIsFWjxMvK/2bcf07fb8eb61282513d03bd72a83c3a/frame_logo_800x800.jpg",
+    "https://preprod.livli.com/hammersmith/en/shops/hm": "https://images.ctfassets.net/vy8x7x5kxmef/40JL4eSIJjQawX0wuY1RAl/ad9b71e9ccfed2b46f324c63dcc99ece/hm_logo_800x800.jpg",
+    "https://preprod.livli.com/hammersmith/en/shops/ikea-shop": "https://images.ctfassets.net/vy8x7x5kxmef/25xA0M2TAflOcw7rwGsAj0/5452e91c1144f9a824110ce52d712a76/IKEA_1000x1000.jpg",
+    "https://preprod.livli.com/hammersmith/en/shops/jd-sports": "https://images.ctfassets.net/vy8x7x5kxmef/7kdAdzeWBq7HLVeR5nCyMd/b6af2c74ed0a69d936f520f40e835d85/JD_Sports_Logo.jpg",
+    "https://preprod.livli.com/hammersmith/en/shops/library-of-things": "https://images.ctfassets.net/vy8x7x5kxmef/3Ybc00vNrl2mAPpfLBVarB/c999bb0ef5959dd1b17b33546afc1075/LOT_-_Logo.png",
+    "https://preprod.livli.com/hammersmith/en/shops/lidl": "https://images.ctfassets.net/vy8x7x5kxmef/34bER43MoWc825xipKOaT/e677e41d32f27e1a88d8efc2308dd0e3/lidl_logo_800x800.jpg",
+    "https://preprod.livli.com/hammersmith/en/shops/lidl-1": "https://images.ctfassets.net/vy8x7x5kxmef/34bER43MoWc825xipKOaT/e677e41d32f27e1a88d8efc2308dd0e3/lidl_logo_800x800.jpg",
+    "https://preprod.livli.com/hammersmith/en/shops/metro-bank": "https://images.ctfassets.net/vy8x7x5kxmef/3JqO81hrqeoU2WxiWBahwi/092848b00d6d31182d62c5d6de84ca12/metrobank_logo_800x800.jpg",
+    "https://preprod.livli.com/hammersmith/en/shops/natwest-bank": "https://images.ctfassets.net/vy8x7x5kxmef/fSv0X8FPvlafFfXiNTSZZ/1c587f5ddb1337727059a93d4094425e/natwest_bank_logo_800x800.jpg",
+    "https://preprod.livli.com/hammersmith/en/shops/o2": "https://images.ctfassets.net/vy8x7x5kxmef/4I0cVUA8l3TtlF0BADDBFP/322716b17ed1a9882bce896a7b096cae/o2_logo800x800.jpg",
+    "https://preprod.livli.com/hammersmith/en/shops/primark": "https://images.ctfassets.net/vy8x7x5kxmef/6HCf4PzFXCM87nZYQDOAsp/73b0864117c19575a213714ddae42c8a/primark_logo_800x800.jpg",
+    "https://preprod.livli.com/hammersmith/en/shops/sainsburys": "https://images.ctfassets.net/vy8x7x5kxmef/6So7E3wXxWGiULbhs0BTPE/df59efbd00cb2cb9405b66c659d73d3e/sainsburys_logo_800x800.jpg",
+    "https://preprod.livli.com/hammersmith/en/shops/santander": "https://images.ctfassets.net/vy8x7x5kxmef/7HF9VzglFXjLsYtbHyR015/16e6154da4ae0a9845c141bcdf231906/santander_logo_800x800.jpg",
+    "https://preprod.livli.com/hammersmith/en/shops/sook": "https://images.ctfassets.net/vy8x7x5kxmef/6rkIgWqKMgVlTmSF9sKHCn/9ee584222d3f7c090afd63e86f1b350b/sook_logo_800x800.jpg",
+    "https://preprod.livli.com/hammersmith/en/shops/specsavers": "https://images.ctfassets.net/vy8x7x5kxmef/2H7LKEyxQeFYzxVVGFRlIV/46f6c532f77de788990ff198470d2870/specsavers_logo_800x800.jpg",
+    "https://preprod.livli.com/hammersmith/en/shops/the-fragrance-shop": "https://images.ctfassets.net/vy8x7x5kxmef/59RQyKNXHIz6mz2tDzlLUI/1c0826ce94cce91a41d1aeba2ed6aa57/TFS-20Logo.jpg",
+    "https://preprod.livli.com/hammersmith/en/shops/three": "https://images.ctfassets.net/vy8x7x5kxmef/4okfPyh8c8kEzkSTehi1Kk/a0befdf13441271c91e8c0212663012b/Global_Brand_Three3_logo_392x392.jpg"
+  },
+  "photos": {
+    "https://preprod.livli.com/hammersmith/en/eat-and-drink/chamber9": "https://images.ctfassets.net/vy8x7x5kxmef/72lGL5tq9Fgm8wbzQgAqhd/7480de344ecd1f8aabf7a6251b86fae3/Screenshot_2025-06-17_153900.png",
+    "https://preprod.livli.com/hammersmith/en/eat-and-drink/swedish-deli": "https://images.ctfassets.net/vy8x7x5kxmef/5UgGFB6occslXt76YjUV7M/0848fe663443465a85ea79184284c3d3/swedish_deli_product_image_1500x1000.jpg?fm=webp&q=50",
+    "https://preprod.livli.com/hammersmith/en/shops/atelier100": "https://images.ctfassets.net/vy8x7x5kxmef/5fJYyO6nHVXVrLMoctFbnR/2463933cd4ce014c8bb9712669bfccb2/Hammersmith_store_atelier100_cover.jpg",
+    "https://preprod.livli.com/hammersmith/en/shops/bluebird-1": "https://images.ctfassets.net/vy8x7x5kxmef/8DiRZqczcT3As0IFbXzSE/f332370452cd4eef8881b8f3d62c21fe/MSM_Bluebird_1500x1000.jpg?fm=webp&q=50",
+    "https://preprod.livli.com/hammersmith/en/shops/ikea-shop": "https://images.ctfassets.net/vy8x7x5kxmef/25xA0M2TAflOcw7rwGsAj0/5452e91c1144f9a824110ce52d712a76/IKEA_1000x1000.jpg",
+    "https://preprod.livli.com/hammersmith/en/shops/library-of-things": "https://images.ctfassets.net/vy8x7x5kxmef/6gc70me9fK8msdB0zWJW6f/9b779ac6a73dbd1e74ea1661b683d856/Library_of_Things.jpg?fm=webp&q=50",
+    "https://preprod.livli.com/hammersmith/en/shops/lidl-1": "https://images.ctfassets.net/vy8x7x5kxmef/3FikSLd129fbDS5O1Qcdwf/393caf9d4a78a073f99731ff1e28e83b/animalix_product_image_1500x1000.png?fm=webp&q=50",
+    "https://preprod.livli.com/hammersmith/en/shops/specsavers": "https://images.ctfassets.net/vy8x7x5kxmef/4eBNyukLcud712u12HiBNq/7a8d7cf6745751a93edb52821f0a87f6/specsavers_product_image_1500x1000.jpg?fm=webp&q=50",
+    "https://preprod.livli.com/hammersmith/en/shops/the-fragrance-shop": "https://images.ctfassets.net/vy8x7x5kxmef/349CTaxCCGB5aBYcbUqymW/519e6c094edaa726067f0529bcf95d6c/hero-image-tfs.jpg?fm=webp&q=50",
+    "https://preprod.livli.com/hammersmith/en/shops/three": "https://images.ctfassets.net/vy8x7x5kxmef/7oZUqI19mXX6DWo3iI74tZ/4323fc4a3ee06bebe28849eef2daf747/Global_Brand_Three3_cover.jpg?fm=webp&q=50"
+  },
+  "site": "https://preprod.livli.com/hammersmith/en"
+}

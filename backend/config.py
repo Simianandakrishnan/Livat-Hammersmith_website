@@ -85,6 +85,7 @@ BROWSER_RESTAURANT_FILE = PROJECT_DIR / "livli_restaurant_pages_browser.csv"
 # Combined file, and the final cleaned file the Streamlit app reads.
 SEARCH_FILE = PROJECT_DIR / "livli_search_data.csv"
 DATA_FILE = PROJECT_DIR / "livli_search_data_clean.csv"
+LOGO_FILE = PROJECT_DIR / "shop_logos.json"
 
 EVENTS_LOG = LOG_DIR / "events.jsonl"          # search analytics (existing)
 REFRESH_LOG = LOG_DIR / "refresh.log"          # refresh pipeline log

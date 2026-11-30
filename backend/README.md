@@ -39,11 +39,14 @@ frontend.
 ## Refresh backend CSVs
 
 The repository's GitHub Actions workflow runs the safe refresh pipeline every
-five hours and commits only changed CSVs under this directory. You can also run
-it manually:
+five hours and commits changed CSVs plus the shop image map under this
+directory. The map contains verified logo URLs and collected storefront photo
+URLs; the API serves the photo when available, otherwise the logo, through
+`imageUrl`. You can also run the refresh steps manually:
 
 ```powershell
 python refresh_pipeline.py --no-browser
+python shop_logos.py
 ```
 
 Refresh logs and status are written to `search_logs/refresh.log` and

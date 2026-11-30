@@ -60,6 +60,20 @@ class SearchApiTests(unittest.TestCase):
         )
         self.assertIn("suggestions", payload)
 
+    def test_search_includes_a_safe_shop_image_mapping(self):
+        url = "https://preprod.livli.com/hammersmith/en/eat-and-drink/costa-coffee"
+        key = main.shop_logos.page_key(url)
+        with patch.object(main.shop_logos, "read_logo_file", return_value={}):
+            with patch.object(
+                main.shop_logos,
+                "read_photo_file",
+                return_value={key: "https://images.example.com/costa.jpg"},
+            ):
+                response = self.client.get("/search", params={"q": "costa"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["results"][0]["imageUrl"], "https://images.example.com/costa.jpg")
+
     def test_get_search_accepts_query_alias(self):
         response = self.client.get("/search", params={"query": "JD"})
         self.assertEqual(response.status_code, 200)

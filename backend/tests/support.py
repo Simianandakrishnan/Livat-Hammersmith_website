@@ -22,7 +22,7 @@ _PATH_NAMES = [
     "PROJECT_DIR", "CACHE_DIR", "LOG_DIR", "BACKUP_DIR", "STAGING_ROOT",
     "MAIN_PAGES_FILE", "RESTAURANT_PAGES_FILE", "SHOP_PAGES_FILE",
     "BROWSER_RESTAURANT_FILE", "SEARCH_FILE", "DATA_FILE", "EVENTS_LOG",
-    "REFRESH_LOG", "STATUS_FILE", "LOCK_FILE", "PROMOTED_FILES",
+    "LOGO_FILE", "REFRESH_LOG", "STATUS_FILE", "LOCK_FILE", "PROMOTED_FILES",
     "ENABLE_BROWSER_SCRAPING",
 ]
 BASE = "https://preprod.livli.com/hammersmith/en"
@@ -46,6 +46,7 @@ class TempProject:
         config.BROWSER_RESTAURANT_FILE = root / "livli_restaurant_pages_browser.csv"
         config.SEARCH_FILE = root / "livli_search_data.csv"
         config.DATA_FILE = root / "livli_search_data_clean.csv"
+        config.LOGO_FILE = root / "shop_logos.json"
         config.EVENTS_LOG = config.LOG_DIR / "events.jsonl"
         config.REFRESH_LOG = config.LOG_DIR / "refresh.log"
         config.STATUS_FILE = config.LOG_DIR / "refresh_status.json"
