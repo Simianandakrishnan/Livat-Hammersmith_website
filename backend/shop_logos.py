@@ -5,8 +5,8 @@ Why this exists
 The search cards used to show stock photos picked by category, so many shops
 (for example O2 and Three) showed the very same picture. This module reads the
 shop's own page on the Livat site, takes the picture that belongs to that page
-(open-graph image, JSON-LD logo/image, or a logo <img>) and saves the result in
-``shop_logos.json`` (path: ``config.LOGO_FILE``).
+(logo and storefront images) and saves them separately in ``shop_logos.json``
+(path: ``config.LOGO_FILE``).
 
 Rules that keep the pictures honest
 -----------------------------------
@@ -68,6 +68,16 @@ MAX_IMAGE_URL_LENGTH = 600
 
 # Page folders that hold one shop / restaurant per page.
 SHOP_PATHS = ("/shops/", "/eat-and-drink/", "/restaurants/", "/food-and-drink/")
+PHOTO_OVERRIDES = {
+    "https://preprod.livli.com/hammersmith/en/shops/lidl-1": (
+        "https://images.ctfassets.net/vy8x7x5kxmef/1Cdriy4p3zFkBeEAiZhLiU/"
+        "4a94ac500b88d0a5c64a30db870d7a4d/lidl_product_image_1500x1000.jpg?fm=webp&q=50"
+    ),
+    "https://preprod.livli.com/hammersmith/en/shops/sainsburys": (
+        "https://images.ctfassets.net/vy8x7x5kxmef/4eFtgyLxO2eBPxKGZldEsP/"
+        "6d57df526c35820a3fbd44e72fa401d8/sainsburys_product_image_1500x1000.jpg?fm=webp&q=50"
+    ),
+}
 
 # Picture links that are never a shop logo.
 _BAD_PARTS = (
@@ -459,6 +469,10 @@ def build_photo_map(
         if page_key(url) not in result and base_slug(url) != slug_of(url):
             borrowed = by_slug.get(base_slug(url))
             if borrowed: result[page_key(url)] = borrowed
+    for url in pages:
+        key = page_key(url)
+        if key in PHOTO_OVERRIDES:
+            result[key] = PHOTO_OVERRIDES[key]
     return result
 
 # ---------------------------------------------------------------------------

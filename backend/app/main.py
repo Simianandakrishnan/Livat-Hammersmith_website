@@ -28,7 +28,9 @@ class SearchResult(BaseModel):
     description: str
     content: str
     imageUrl: str = ""
+    logoUrl: str = ""
     labels: str = ""
+    shopCategories: list[str] = Field(default_factory=list)
     active: bool = True
 
 
@@ -70,20 +72,57 @@ def _read_search_csv() -> pd.DataFrame:
     return data.drop_duplicates(subset=["url"], keep="first").reset_index(drop=True)
 
 
-def _to_result(row: pd.Series, image_map: dict[str, str]) -> SearchResult:
+def _shop_description(content: str, title: str) -> str:
+    text = re.sub(r"\s+", " ", str(content).strip())
+    page_title = re.search(
+        rf"{re.escape(title)}\s*\|\s*Home\b", text, flags=re.IGNORECASE
+    )
+    if page_title:
+        text = text[:page_title.start()]
+
+    opening_hours = re.search(r"\bOpening\s+Hours\b", text, flags=re.IGNORECASE)
+    if opening_hours:
+        text = text[opening_hours.end():]
+    text = re.split(r"\bLivat\s+Hammersmith\b", text, maxsplit=1, flags=re.IGNORECASE)[0]
+    text = re.sub(r"\b[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}\b", " ", text)
+    text = re.sub(r"\b(?:https?://|www\.)\S+", " ", text, flags=re.IGNORECASE)
+    text = re.sub(r"\s+", " ", text).strip(" |:-")
+    if text.casefold() in {"", "test", "test page"}:
+        return ""
+    if len(text) > 135:
+        text = text[:132].rsplit(" ", 1)[0] + "..."
+    return text
+
+
+def _to_result(
+    row: pd.Series,
+    image_map: dict[str, str],
+    logo_map: dict[str, str],
+    description_override: Optional[str] = None,
+) -> SearchResult:
     title = title_of(row)
     content = re.sub(r"\s+", " ", str(row.get("content", "")).strip())
-    description = re.sub(r"https?://\S+", "", content).strip()
-    if len(description) > 135:
-        description = description[:132].rsplit(" ", 1)[0] + "..."
-    if not description:
-        description = "Explore this destination at Livat Hammersmith."
-
     status = str(row.get("content_status", "")).strip().lower()
     category = main_category(row)
+    if category == "Shops":
+        description = (
+            description_override
+            if description_override is not None
+            else _shop_description(content, title)
+        )
+    else:
+        description = re.sub(r"https?://\S+", "", content).strip()
+        if len(description) > 135:
+            description = description[:132].rsplit(" ", 1)[0] + "..."
+        if not description:
+            description = "Explore this destination at Livat Hammersmith."
+
     labels = re.sub(r"[^a-z0-9]+", " ", f"{category} {title}".lower()).strip()
     url = str(row.get("url", "")).strip()
+    logo_url = logo_map.get(shop_logos.page_key(url), "")
     image_url = shop_logos.clean_image_url(str(row.get("image_url", "")), url) or ""
+    if image_url == logo_url:
+        image_url = ""
     if not image_url:
         image_url = image_map.get(shop_logos.page_key(url), "")
     return SearchResult(
@@ -93,6 +132,7 @@ def _to_result(row: pd.Series, image_map: dict[str, str]) -> SearchResult:
         description=description,
         content=content,
         imageUrl=image_url,
+        logoUrl=logo_url,
         labels=labels,
         active=bool(title) and status not in INACTIVE_STATUSES,
     )
@@ -115,9 +155,25 @@ def _search(query: str, mode: Literal["normal", "smart"], limit: int) -> SearchR
     else:
         results = search_data(data, normalized_query).head(limit)
 
-    image_map = shop_logos.read_logo_file()
-    image_map.update(shop_logos.read_photo_file())
-    items = [_to_result(row, image_map) for _, row in results.iterrows()]
+    image_map = shop_logos.read_photo_file()
+    logo_map = shop_logos.read_logo_file()
+    base_lidl = data.loc[data["title"].str.casefold().eq("lidl"), "content"]
+    lidl_description = (
+        _shop_description(str(base_lidl.iloc[0]), "Lidl")
+        if not base_lidl.empty
+        else None
+    )
+    items = [
+        _to_result(
+            row,
+            image_map,
+            logo_map,
+            description_override=(
+                lidl_description if title_of(row) == "Lidl-1" else None
+            ),
+        )
+        for _, row in results.iterrows()
+    ]
     return SearchResponse(
         query=normalized_query,
         resultCount=len(items),

@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { autocompleteData, smartSearch } from "./search.ts";
+
+const catalog = JSON.parse(
+  readFileSync(new URL("../data/listings.json", import.meta.url), "utf8"),
+);
+const shopListings = catalog.filter((item) => item.category === "Shops");
 
 function listing(title, category = "Shops", labels = "shops") {
   return {
@@ -104,4 +110,38 @@ test("autocomplete and search suggest relevant stores for unlisted products like
   const smartPuma = smartSearch(listings, "puma").results;
   assert.ok(smartPuma.length > 0);
   assert.ok(smartPuma.some((item) => item.title === "Foot Locker" || item.title === "JD Sports"));
+});
+
+test("shop listings show product categories instead of the broad Shops category", () => {
+  const atelier100 = shopListings.find((item) => item.title === "Atelier100");
+  const primark = shopListings.find((item) => item.title === "Primark");
+  const lidlDuplicate = shopListings.find((item) => item.title === "Lidl-1");
+
+  assert.deepEqual(atelier100.shopCategories, [
+    "Accessories & Watches",
+    "Womenswear",
+    "Menswear",
+    "Home & Decor",
+    "Other",
+  ]);
+  assert.deepEqual(primark.shopCategories, [
+    "Womenswear",
+    "Menswear",
+    "Childrenswear",
+    "Home & Decor",
+  ]);
+  assert.deepEqual(lidlDuplicate.shopCategories, ["Grocery"]);
+  assert.ok(shopListings.every((item) =>
+    Array.isArray(item.shopCategories) && !item.shopCategories.includes("Shops")
+  ));
+});
+
+test("shop descriptions exclude scrape metadata and breadcrumbs", () => {
+  for (const item of shopListings) {
+    assert.doesNotMatch(item.description, /\bOpening\s+Hours\b/i, item.title);
+    assert.doesNotMatch(item.description, /\bLivat\s+Hammersmith\b/i, item.title);
+    assert.doesNotMatch(item.description, /\b[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}\b/, item.title);
+    assert.doesNotMatch(item.description, /\|\s*Home\b/i, item.title);
+    assert.doesNotMatch(item.description, /\bwww\./i, item.title);
+  }
 });

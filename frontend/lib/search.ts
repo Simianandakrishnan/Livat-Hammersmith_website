@@ -5,6 +5,8 @@ export type Listing = {
   description: string;
   content: string;
   imageUrl: string;
+  logoUrl?: string;
+  shopCategories?: string[];
   labels: string;
   active: boolean;
   location?: string;

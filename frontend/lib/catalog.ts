@@ -36,6 +36,8 @@ function contentItem(
     description: item.description ?? "",
     content: item.content ?? "",
     imageUrl: item.imageUrl ?? "",
+    logoUrl: item.logoUrl ?? "",
+    shopCategories: item.shopCategories ?? [],
     labels: item.labels ?? "",
     active: item.active ?? true,
     id,

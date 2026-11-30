@@ -73,220 +73,321 @@
     "title": "Atelier100",
     "category": "Shops",
     "url": "https://preprod.livli.com/hammersmith/en/shops/atelier100",
-    "description": "www.atelier100.com Opening Hours Made in London. By Londoners. For Londoners. Atelier100 space is the go-to local community for...",
+    "description": "Made in London. By Londoners. For Londoners. Atelier100 space is the go-to local community for creatives and manufacturers, and an...",
     "content": "www.atelier100.com Opening Hours Made in London. By Londoners. For Londoners. Atelier100 space is the go-to local community for creatives and manufacturers, and an exciting new kind of store and meeting place in Livat Hammersmith wher ... Livat Hammersmith hammersmith@livat.com Atelier100 | Home Made in London. By Londoners. For Londoners. Atelier100 space is the go-to local community for creatives and manufacturers, and an exciting new kind of store and meeting place in Livat Hammersmith where you can purchase fashion, lifestyle, home and beauty products.",
     "imageUrl": "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=700&q=85",
     "labels": "shops accessories watches womenswear menswear home decor other",
-    "active": true
+    "active": true,
+    "logoUrl": "https://images.ctfassets.net/vy8x7x5kxmef/5fJYyO6nHVXVrLMoctFbnR/2463933cd4ce014c8bb9712669bfccb2/Hammersmith_store_atelier100_cover.jpg",
+    "shopCategories": [
+      "Accessories & Watches",
+      "Womenswear",
+      "Menswear",
+      "Home & Decor",
+      "Other"
+    ]
   },
   {
     "title": "Bluebird - 1",
     "category": "Shops",
     "url": "https://preprod.livli.com/hammersmith/en/shops/bluebird-1",
-    "description": "Opening Hours Test Livat Hammersmith hammersmith@livat.com Bluebird - 1 | Home",
+    "description": "",
     "content": "Opening Hours Test Livat Hammersmith hammersmith@livat.com Bluebird - 1 | Home",
     "imageUrl": "https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=700&q=85",
     "labels": "shops fashion accessories watches",
-    "active": true
+    "active": true,
+    "logoUrl": "https://images.ctfassets.net/vy8x7x5kxmef/6VH7vVqPqi68ybMzORVVJc/08fb2c852837ab8b24db6e0007c3cf6e/logo_bluebird_2019.jpg",
+    "shopCategories": [
+      "Fashion",
+      "Accessories & Watches"
+    ]
   },
   {
     "title": "Clarks",
     "category": "Shops",
     "url": "https://preprod.livli.com/hammersmith/en/shops/clarks",
-    "description": "www.clarks.co.uk Opening Hours Our story began almost 200 years ago when Cyrus and James Clark made a slipper from sheepskin...",
+    "description": "Our story began almost 200 years ago when Cyrus and James Clark made a slipper from sheepskin off-cuts. At the time it was...",
     "content": "www.clarks.co.uk Opening Hours Our story began almost 200 years ago when Cyrus and James Clark made a slipper from sheepskin off-cuts. At the time it was ground-breaking; a combination of invention and craftsmanship that's remained ... Livat Hammersmith hammersmith@livat.com Clarks | Home Our story began almost 200 years ago when Cyrus and James Clark made a slipper from sheepskin off-cuts. At the time it was ground-breaking; a combination of invention and craftsmanship that's remained at the heart of what we do. And whilst now, as always, every pair of our shoes begins with a last carved by hand from a single block of hornbeam, advanced construction techniques, technologies and co",
     "imageUrl": "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=700&q=85",
     "labels": "shops footwear",
-    "active": true
+    "active": true,
+    "logoUrl": "https://images.ctfassets.net/vy8x7x5kxmef/1YwfAtYR8tYMt1QmOlFaDx/86e8e2bb052b9f9902aeb3cf9129396d/clarks_logo_800x800.jpg",
+    "shopCategories": [
+      "Footwear"
+    ]
   },
   {
     "title": "EE",
     "category": "Shops",
     "url": "https://preprod.livli.com/hammersmith/en/shops/ee",
-    "description": ".co.uk Opening Hours EE is the only network of its kind. Providing more 4G coverage than any other network in the UK, it lives up...",
+    "description": "EE is the only network of its kind. Providing more 4G coverage than any other network in the UK, it lives up to its namesake...",
     "content": ".co.uk Opening Hours EE is the only network of its kind. Providing more 4G coverage than any other network in the UK, it lives up to its namesake ‘Everything Everywhere’. In the Livat store, you’ll find the latest phones ... Livat Hammersmith hammersmith@livat.com EE | Home EE is the only network of its kind. Providing more 4G coverage than any other network in the UK, it lives up to its namesake ‘Everything Everywhere’. In the Livat store, you’ll find the latest phones from key brands like Apple, Nokia, HTC and Samsung, all of which are available to buy as a handset or on a contract. On top of this, EE offers some brilliant ‘totally unlimited’ broadband packages, s",
     "imageUrl": "https://images.unsplash.com/photo-1556656793-08538906a9f8?auto=format&fit=crop&w=700&q=85",
     "labels": "shops electronic media",
-    "active": true
+    "active": true,
+    "logoUrl": "https://images.ctfassets.net/vy8x7x5kxmef/2AWrAIh6eYPnQsXnbfgQK4/0af3e9fdb92231b11474f9972c569b89/ee_logo_800x800.jpg",
+    "shopCategories": [
+      "Electronic & Media"
+    ]
   },
   {
     "title": "Foot Locker",
     "category": "Shops",
     "url": "https://preprod.livli.com/hammersmith/en/shops/foot-locker",
-    "description": "www.footlocker.co.uk Opening Hours With more than 2500 stores across the world, Foot Locker is the leading global athletic footwear...",
+    "description": "With more than 2500 stores across the world, Foot Locker is the leading global athletic footwear and apparel retailer. Our close...",
     "content": "www.footlocker.co.uk Opening Hours With more than 2500 stores across the world, Foot Locker is the leading global athletic footwear and apparel retailer. Our close partnerships with the ultimate top brands mean that we will constantly ... Livat Hammersmith hammersmith@livat.com Foot Locker | Home With more than 2500 stores across the world, Foot Locker is the leading global athletic footwear and apparel retailer. Our close partnerships with the ultimate top brands mean that we will constantly provide you with the best, most exclusive ranges of products there is. At Foot Locker, we live sneakers, we breathe sneakers, we dream sneakers… Sneakers are all we think about and nothing makes us mo",
     "imageUrl": "https://images.unsplash.com/photo-1552346154-21d32810aba3?auto=format&fit=crop&w=700&q=85",
     "labels": "shops footwear menswear",
-    "active": true
+    "active": true,
+    "logoUrl": "https://images.ctfassets.net/vy8x7x5kxmef/7jKhA4DzbQn9T7tiGOkuJZ/89acff6cb7f3b7e3925d211622cf2572/footlocker_logo_800x800.jpg",
+    "shopCategories": [
+      "Footwear",
+      "Menswear"
+    ]
   },
   {
     "title": "Frame",
     "category": "Shops",
     "url": "https://preprod.livli.com/hammersmith/en/shops/frame-updated",
-    "description": "moveyourframe.com Opening Hours Frame was born in 2009 in Shoreditch with the simple mantra that getting fit should never feel like...",
+    "description": "Frame was born in 2009 in Shoreditch with the simple mantra that getting fit should never feel like a chore. feel good approach to...",
     "content": "moveyourframe.com Opening Hours Frame was born in 2009 in Shoreditch with the simple mantra that getting fit should never feel like a chore. feel good approach to fitness. Fast forward 12 years and they are still disrupting the fitn ... Livat Hammersmith hammersmith@livat.com Frame | Home Frame was born in 2009 in Shoreditch with the simple mantra that getting fit should never feel like a chore. feel good approach to fitness. Fast forward 12 years and they are still disrupting the fitness industry with an inclusive, accessible and feel good approach to fitness.",
     "imageUrl": "https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=700&q=85",
     "labels": "shops health wellness",
-    "active": true
+    "active": true,
+    "logoUrl": "https://images.ctfassets.net/vy8x7x5kxmef/kt199R6BjrWQIsFWjxMvK/2bcf07fb8eb61282513d03bd72a83c3a/frame_logo_800x800.jpg",
+    "shopCategories": [
+      "Health & Wellness"
+    ]
   },
   {
     "title": "H&M",
     "category": "Shops",
     "url": "https://preprod.livli.com/hammersmith/en/shops/hm",
-    "description": "www2.hm.com/en_gb/index.html Opening Hours H&M is a fashion brand, offering the latest styles and inspiration for all. Customers...",
+    "description": "H&M is a fashion brand, offering the latest styles and inspiration for all. Customers will find everything from fashion pieces and...",
     "content": "www2.hm.com/en_gb/index.html Opening Hours H&M is a fashion brand, offering the latest styles and inspiration for all. Customers will find everything from fashion pieces and complete-the-look accessories to affordable wardrobe essentials acros ... Livat Hammersmith hammersmith@livat.com H&M | Home H&M is a fashion brand, offering the latest styles and inspiration for all. Customers will find everything from fashion pieces and complete-the-look accessories to affordable wardrobe essentials across Womens, Mens, Kidswear and Beauty. All seasons, all styles, all welcome at H&M Hammersmith! H&M is more than just fashion. With price, quality and sustainability deeply rooted in its DNA, H&M is no",
     "imageUrl": "https://images.unsplash.com/photo-1485230895905-ec40ba36b9bc?auto=format&fit=crop&w=700&q=85",
     "labels": "shops fashion womenswear menswear childrenswear",
-    "active": true
+    "active": true,
+    "logoUrl": "https://images.ctfassets.net/vy8x7x5kxmef/40JL4eSIJjQawX0wuY1RAl/ad9b71e9ccfed2b46f324c63dcc99ece/hm_logo_800x800.jpg",
+    "shopCategories": [
+      "Fashion",
+      "Womenswear",
+      "Menswear",
+      "Childrenswear"
+    ]
   },
   {
     "title": "IKEA",
     "category": "Shops",
     "url": "https://preprod.livli.com/hammersmith/en/shops/ikea-shop",
-    "description": "www.ikea.com/gb/en/stores/hammersmith 122 Opening Hours IKEA offers a wide range of simple, well-designed and affordable home...",
+    "description": "IKEA offers a wide range of simple, well-designed and affordable home furnishings, because enjoying a Wonderful Everyday starts...",
     "content": "www.ikea.com/gb/en/stores/hammersmith 122 Opening Hours IKEA offers a wide range of simple, well-designed and affordable home furnishings, because enjoying a Wonderful Everyday starts with a better life at home. You'll find everything from smart home solut ... Livat Hammersmith hammersmith@livat.com IKEA | Home IKEA offers a wide range of simple, well-designed and affordable home furnishings, because enjoying a Wonderful Everyday starts with a better life at home. You'll find everything from smart home solutions to a large selection of home furnishing accessories available to take away as well as a Swedish Deli, serving traditional Swedish delicacies.",
     "imageUrl": "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=700&q=85",
     "labels": "shops home decor",
-    "active": true
+    "active": true,
+    "logoUrl": "https://images.ctfassets.net/vy8x7x5kxmef/25xA0M2TAflOcw7rwGsAj0/5452e91c1144f9a824110ce52d712a76/IKEA_1000x1000.jpg",
+    "shopCategories": [
+      "Home & Decor"
+    ]
   },
   {
     "title": "JD Sports",
     "category": "Shops",
     "url": "https://preprod.livli.com/hammersmith/en/shops/jd-sports",
-    "description": "Opening Hours 'Since its humble beginnings in the early ‘80s, JD delivers unmissable heat from all your favourite brands. With...",
+    "description": "'Since its humble beginnings in the early ‘80s, JD delivers unmissable heat from all your favourite brands. With street-ready...",
     "content": "Opening Hours 'Since its humble beginnings in the early ‘80s, JD delivers unmissable heat from all your favourite brands. With street-ready styles, next-level sportswear, and the hottest trainers and accessories, s ... Livat Hammersmith hammersmith@livat.com JD Sports | Home 'Since its humble beginnings in the early ‘80s, JD delivers unmissable heat from all your favourite brands. With street-ready styles, next-level sportswear, and the hottest trainers and accessories, shop the latest looks from Nike, adidas, Under Armour, McKenzie, The North Face and loads more!",
     "imageUrl": "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?auto=format&fit=crop&w=700&q=85",
     "labels": "shops sport",
-    "active": true
+    "active": true,
+    "logoUrl": "https://images.ctfassets.net/vy8x7x5kxmef/7kdAdzeWBq7HLVeR5nCyMd/b6af2c74ed0a69d936f520f40e835d85/JD_Sports_Logo.jpg",
+    "shopCategories": [
+      "Sport"
+    ]
   },
   {
     "title": "Library of things",
     "category": "Shops",
     "url": "https://preprod.livli.com/hammersmith/en/shops/library-of-things",
-    "description": "www.libraryofthings.co.uk Opening Hours Library of Things is a community-powered social enterprise which helps people save money...",
+    "description": "Library of Things is a community-powered social enterprise which helps people save money and reduce waste by affordably renting out...",
     "content": "www.libraryofthings.co.uk Opening Hours Library of Things is a community-powered social enterprise which helps people save money and reduce waste by affordably renting out useful items like drills, sound systems and sewing machines for a fe ... Livat Hammersmith hammersmith@livat.com Library of things | Home Library of Things is a community-powered social enterprise which helps people save money and reduce waste by affordably renting out useful items like drills, sound systems and sewing machines for a few pounds a day. It also helps people share practical skills like DIY and repair with others in the community. After demand from local residents, they partnered with Hammersmith & Fulham Council and I",
     "imageUrl": "https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?auto=format&fit=crop&w=700&q=85",
     "labels": "shops other",
-    "active": true
+    "active": true,
+    "logoUrl": "https://images.ctfassets.net/vy8x7x5kxmef/3Ybc00vNrl2mAPpfLBVarB/c999bb0ef5959dd1b17b33546afc1075/LOT_-_Logo.png",
+    "shopCategories": [
+      "Other"
+    ]
   },
   {
     "title": "Lidl",
     "category": "Shops",
     "url": "https://preprod.livli.com/hammersmith/en/shops/lidl",
-    "description": "www.lidl.co.uk Opening Hours We take pride in providing our customers with the highest quality products at the lowest possible...",
+    "description": "We take pride in providing our customers with the highest quality products at the lowest possible prices, and work closely with our...",
     "content": "www.lidl.co.uk Opening Hours We take pride in providing our customers with the highest quality products at the lowest possible prices, and work closely with our suppliers to make this possible. We’re also passionate about sourcin ... Livat Hammersmith hammersmith@livat.com Lidl | Home We take pride in providing our customers with the highest quality products at the lowest possible prices, and work closely with our suppliers to make this possible. We’re also passionate about sourcing locally where possible, and approximately two thirds of our products are sourced from British suppliers.",
     "imageUrl": "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=700&q=85",
     "labels": "shops grocery",
-    "active": true
+    "active": true,
+    "logoUrl": "https://images.ctfassets.net/vy8x7x5kxmef/34bER43MoWc825xipKOaT/e677e41d32f27e1a88d8efc2308dd0e3/lidl_logo_800x800.jpg",
+    "shopCategories": [
+      "Grocery"
+    ]
   },
   {
     "title": "Lidl-1",
     "category": "Shops",
     "url": "https://preprod.livli.com/hammersmith/en/shops/lidl-1",
-    "description": "Opening Hours Test Livat Hammersmith hammersmith@livat.com Lidl-1 | Home Lidl",
+    "description": "We take pride in providing our customers with the highest quality products at the lowest possible prices, and work closely with our...",
     "content": "Opening Hours Test Livat Hammersmith hammersmith@livat.com Lidl-1 | Home Lidl",
-    "imageUrl": "https://images.unsplash.com/photo-1604719312566-8912e9c8a213?auto=format&fit=crop&w=700&q=85",
+    "imageUrl": "https://images.ctfassets.net/vy8x7x5kxmef/1Cdriy4p3zFkBeEAiZhLiU/4a94ac500b88d0a5c64a30db870d7a4d/lidl_product_image_1500x1000.jpg?fm=webp&q=50",
     "labels": "shops fashion menswear womenswear grocery",
-    "active": true
+    "active": true,
+    "logoUrl": "https://images.ctfassets.net/vy8x7x5kxmef/34bER43MoWc825xipKOaT/e677e41d32f27e1a88d8efc2308dd0e3/lidl_logo_800x800.jpg",
+    "shopCategories": [
+      "Grocery"
+    ]
   },
   {
     "title": "Metro Bank",
     "category": "Shops",
     "url": "https://preprod.livli.com/hammersmith/en/shops/metro-bank",
-    "description": "www.metrobankonline.co.uk Opening Hours Livat Hammersmith hammersmith@livat.com Metro Bank | Home",
+    "description": "",
     "content": "www.metrobankonline.co.uk Opening Hours Livat Hammersmith hammersmith@livat.com Metro Bank | Home",
     "imageUrl": "https://images.unsplash.com/photo-1444653614773-995cb1ef9efa?auto=format&fit=crop&w=700&q=85",
     "labels": "shops bank",
-    "active": true
+    "active": true,
+    "logoUrl": "https://images.ctfassets.net/vy8x7x5kxmef/3JqO81hrqeoU2WxiWBahwi/092848b00d6d31182d62c5d6de84ca12/metrobank_logo_800x800.jpg",
+    "shopCategories": [
+      "Bank"
+    ]
   },
   {
     "title": "NatWest Bank",
     "category": "Shops",
     "url": "https://preprod.livli.com/hammersmith/en/shops/natwest-bank",
-    "description": "Opening Hours NatWest was established in 1968 after the merge of two banks, National Provincial Bank and Westminster Bank. Part of...",
+    "description": "NatWest was established in 1968 after the merge of two banks, National Provincial Bank and Westminster Bank. Part of The Royal Bank...",
     "content": "Opening Hours NatWest was established in 1968 after the merge of two banks, National Provincial Bank and Westminster Bank. Part of The Royal Bank of Scotland Group, it offers a vast range of banking services to sui ... Livat Hammersmith hammersmith@livat.com NatWest Bank | Home NatWest was established in 1968 after the merge of two banks, National Provincial Bank and Westminster Bank. Part of The Royal Bank of Scotland Group, it offers a vast range of banking services to suit all of its customers. Whether you want to set up a new savings account, enquire about a loan or the time has come to start your mortgage application, NatWest in Livat has got the expert knowledge a",
     "imageUrl": "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=700&q=85",
     "labels": "shops bank",
-    "active": true
+    "active": true,
+    "logoUrl": "https://images.ctfassets.net/vy8x7x5kxmef/fSv0X8FPvlafFfXiNTSZZ/1c587f5ddb1337727059a93d4094425e/natwest_bank_logo_800x800.jpg",
+    "shopCategories": [
+      "Bank"
+    ]
   },
   {
     "title": "O2",
     "category": "Shops",
     "url": "https://preprod.livli.com/hammersmith/en/shops/o2",
-    "description": "www. .co.uk Opening Hours We are working hard to upgrade the UK. The one stop shop for all your telecommunication and broadband...",
+    "description": "We are working hard to upgrade the UK. The one stop shop for all your telecommunication and broadband needs.",
     "content": "www. .co.uk Opening Hours We are working hard to upgrade the UK. The one stop shop for all your telecommunication and broadband needs. Livat Hammersmith hammersmith@livat.com O2 | Home",
     "imageUrl": "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=700&q=85",
     "labels": "shops electronic media",
-    "active": true
+    "active": true,
+    "logoUrl": "https://images.ctfassets.net/vy8x7x5kxmef/4I0cVUA8l3TtlF0BADDBFP/322716b17ed1a9882bce896a7b096cae/o2_logo800x800.jpg",
+    "shopCategories": [
+      "Electronic & Media"
+    ]
   },
   {
     "title": "Primark",
     "category": "Shops",
     "url": "https://preprod.livli.com/hammersmith/en/shops/primark",
-    "description": "www.primark.com Opening Hours Livat Hammersmith hammersmith@livat.com Primark | Home",
+    "description": "",
     "content": "www.primark.com Opening Hours Livat Hammersmith hammersmith@livat.com Primark | Home",
     "imageUrl": "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=700&q=85",
     "labels": "shops womenswear menswear childrenswear home decor",
-    "active": true
+    "active": true,
+    "logoUrl": "https://images.ctfassets.net/vy8x7x5kxmef/6HCf4PzFXCM87nZYQDOAsp/73b0864117c19575a213714ddae42c8a/primark_logo_800x800.jpg",
+    "shopCategories": [
+      "Womenswear",
+      "Menswear",
+      "Childrenswear",
+      "Home & Decor"
+    ]
   },
   {
     "title": "Sainsburys",
     "category": "Shops",
     "url": "https://preprod.livli.com/hammersmith/en/shops/sainsburys",
-    "description": "www.about.sainsburys.co.uk Opening Hours Offering delicious, great quality food at competitive prices has been at the heart of what...",
+    "description": "Offering delicious, great quality food at competitive prices has been at the heart of what we do since John James and Mary Ann...",
     "content": "www.about.sainsburys.co.uk Opening Hours Offering delicious, great quality food at competitive prices has been at the heart of what we do since John James and Mary Ann Sainsbury opened our first store in 1869. Today, inspiring and delighting ... Livat Hammersmith hammersmith@livat.com Sainsburys | Home Offering delicious, great quality food at competitive prices has been at the heart of what we do since John James and Mary Ann Sainsbury opened our first store in 1869. Today, inspiring and delighting our customers with tasty food remains our priority. Our purpose is that driven by our passion for food, together we serve and help every customer. Our focus on great value food and convenient shopp",
-    "imageUrl": "https://images.unsplash.com/photo-1604719312566-8912e9c8a213?auto=format&fit=crop&w=700&q=85",
+    "imageUrl": "https://images.ctfassets.net/vy8x7x5kxmef/4eFtgyLxO2eBPxKGZldEsP/6d57df526c35820a3fbd44e72fa401d8/sainsburys_product_image_1500x1000.jpg?fm=webp&q=50",
     "labels": "shops grocery",
-    "active": true
+    "active": true,
+    "logoUrl": "https://images.ctfassets.net/vy8x7x5kxmef/6So7E3wXxWGiULbhs0BTPE/df59efbd00cb2cb9405b66c659d73d3e/sainsburys_logo_800x800.jpg",
+    "shopCategories": [
+      "Grocery"
+    ]
   },
   {
     "title": "Santander",
     "category": "Shops",
     "url": "https://preprod.livli.com/hammersmith/en/shops/santander",
-    "description": "www.santander.co.uk Opening Hours Santander is a leading commercial and retail bank in the UK, which offers award-winning financial...",
+    "description": "Santander is a leading commercial and retail bank in the UK, which offers award-winning financial services, including mortgage...",
     "content": "www.santander.co.uk Opening Hours Santander is a leading commercial and retail bank in the UK, which offers award-winning financial services, including mortgage advice, insurance, loans and more. The bank may serve over 14 million cu ... Livat Hammersmith hammersmith@livat.com Santander | Home Santander is a leading commercial and retail bank in the UK, which offers award-winning financial services, including mortgage advice, insurance, loans and more. The bank may serve over 14 million customers in the UK, but Santander is devoted to helping each and everyone to achieve the moments that matter most. From opening your dream business to getting onto the property ladder, Santander in Ham",
     "imageUrl": "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=700&q=85",
     "labels": "shops bank",
-    "active": true
+    "active": true,
+    "logoUrl": "https://images.ctfassets.net/vy8x7x5kxmef/7HF9VzglFXjLsYtbHyR015/16e6154da4ae0a9845c141bcdf231906/santander_logo_800x800.jpg",
+    "shopCategories": [
+      "Bank"
+    ]
   },
   {
     "title": "Sook",
     "category": "Shops",
     "url": "https://preprod.livli.com/hammersmith/en/shops/sook",
-    "description": "www.sook.space Opening Hours Sook is the adaptable retail space provider that's here to democratise access to the high street and...",
+    "description": "Sook is the adaptable retail space provider that's here to democratise access to the high street and help communities thrive. With...",
     "content": "www.sook.space Opening Hours Sook is the adaptable retail space provider that's here to democratise access to the high street and help communities thrive. With a flexible by-the-hour booking approach, sustainable outlook, and a d ... Livat Hammersmith hammersmith@livat.com Sook | Home Sook is the adaptable retail space provider that's here to democratise access to the high street and help communities thrive. With a flexible by-the-hour booking approach, sustainable outlook, and a digital-first set up, Sook lets occupiers choose the place and time that suits their consumers, and brand the space in seconds. With Sook continuing to expand ambitiously, yet selectively, beyond our",
     "imageUrl": "https://images.unsplash.com/photo-1473186505569-9c61870c11f9?auto=format&fit=crop&w=700&q=85",
     "labels": "shops other",
-    "active": true
+    "active": true,
+    "logoUrl": "https://images.ctfassets.net/vy8x7x5kxmef/6rkIgWqKMgVlTmSF9sKHCn/9ee584222d3f7c090afd63e86f1b350b/sook_logo_800x800.jpg",
+    "shopCategories": [
+      "Other"
+    ]
   },
   {
     "title": "Specsavers",
     "category": "Shops",
     "url": "https://preprod.livli.com/hammersmith/en/shops/specsavers",
-    "description": "www.specsavers.co.uk/stores/hammersmith 11 Opening Hours Opticians and hearcare centre operating in Hammersmith for over 20 years....",
+    "description": "Opticians and hearcare centre operating in Hammersmith for over 20 years. State-of-the-art optical equipment throughout, including...",
     "content": "www.specsavers.co.uk/stores/hammersmith 11 Opening Hours Opticians and hearcare centre operating in Hammersmith for over 20 years. State-of-the-art optical equipment throughout, including OCT scans, our new hospital-quality tech that allows us to look even ... Livat Hammersmith hammersmith@livat.com Specsavers | Home Opticians and hearcare centre operating in Hammersmith for over 20 years. State-of-the-art optical equipment throughout, including OCT scans, our new hospital-quality tech that allows us to look even deeper into your eyes than ever before. Digital Precision Eyecare ensures everyone receives the very best professional care and advice in lens and frame selection. Hearcare centre for adult hearing t",
     "imageUrl": "https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=700&q=85",
     "labels": "shops pharmacy optometry accessories watches",
-    "active": true
+    "active": true,
+    "logoUrl": "https://images.ctfassets.net/vy8x7x5kxmef/2H7LKEyxQeFYzxVVGFRlIV/46f6c532f77de788990ff198470d2870/specsavers_logo_800x800.jpg",
+    "shopCategories": [
+      "Pharmacy & Optometry",
+      "Accessories & Watches"
+    ]
   },
   {
     "title": "The Fragrance Shop",
     "category": "Shops",
     "url": "https://preprod.livli.com/hammersmith/en/shops/the-fragrance-shop",
-    "description": "www.thefragranceshop.co.uk Opening Hours Livat Hammersmith hammersmith@livat.com The Fragrance Shop | Home",
+    "description": "",
     "content": "www.thefragranceshop.co.uk Opening Hours Livat Hammersmith hammersmith@livat.com The Fragrance Shop | Home",
     "imageUrl": "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=700&q=85",
     "labels": "shops perfumery",
-    "active": true
+    "active": true,
+    "logoUrl": "https://images.ctfassets.net/vy8x7x5kxmef/59RQyKNXHIz6mz2tDzlLUI/1c0826ce94cce91a41d1aeba2ed6aa57/TFS-20Logo.jpg",
+    "shopCategories": [
+      "Perfumery"
+    ]
   },
   {
     "title": "Three333",
     "category": "Shops",
     "url": "https://preprod.livli.com/hammersmith/en/shops/three",
-    "description": "www.three.co.uk Opening Hours Three is a phone network that provides signal all over the uk with our award winning network. Livat...",
+    "description": "Three is a phone network that provides signal all over the uk with our award winning network.",
     "content": "www.three.co.uk Opening Hours Three is a phone network that provides signal all over the uk with our award winning network. Livat Hammersmith hammersmith@livat.com Three333 | Home",
     "imageUrl": "https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=700&q=85",
     "labels": "shops other",
-    "active": true
+    "active": true,
+    "logoUrl": "https://images.ctfassets.net/vy8x7x5kxmef/4okfPyh8c8kEzkSTehi1Kk/a0befdf13441271c91e8c0212663012b/Global_Brand_Three3_logo_392x392.jpg",
+    "shopCategories": [
+      "Other"
+    ]
   }
 ]

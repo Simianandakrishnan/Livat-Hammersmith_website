@@ -127,6 +127,27 @@ class BuildMapTests(unittest.TestCase):
         result = shop_logos.build_logo_map([shop("lidl"), shop("lidl-1")], fetch=fetch)
         self.assertEqual(len(result), 2)
 
+    def test_lidl1_and_sainsburys_use_their_curated_store_photos(self):
+        lidl_url = shop("lidl-1")
+        sainsburys_url = shop("sainsburys")
+        fetch, _ = self.pages(
+            {
+                lidl_url: self.og("https://images.example.com/animalix.jpg"),
+                sainsburys_url: "<html>No photo found</html>",
+            }
+        )
+
+        result = shop_logos.build_photo_map([lidl_url, sainsburys_url], fetch=fetch)
+
+        self.assertEqual(
+            result[shop_logos.page_key(lidl_url)],
+            shop_logos.PHOTO_OVERRIDES[shop_logos.page_key(lidl_url)],
+        )
+        self.assertEqual(
+            result[shop_logos.page_key(sainsburys_url)],
+            shop_logos.PHOTO_OVERRIDES[shop_logos.page_key(sainsburys_url)],
+        )
+
     def test_pages_outside_the_site_or_not_shops_are_never_downloaded(self):
         fetch, calls = self.pages({})
         shop_logos.build_logo_map(

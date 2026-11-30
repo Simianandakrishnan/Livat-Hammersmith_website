@@ -2,10 +2,14 @@ import { listings } from "@/lib/catalog";
 import { smartSearch, normalSearch, type SearchPage } from "@/lib/search";
 
 export function ListingCard({ page }: { page: SearchPage }) {
+  const categoryText = page.category === "Shops"
+    ? page.shopCategories?.join(", ") ?? ""
+    : page.category;
+
   return (
     <article className="group overflow-hidden rounded-[24px] border border-livat-purple/8 bg-white shadow-sm transition-all duration-400 hover:-translate-y-1.5 hover:shadow-card hover:border-livat-purple/15">
       <a
-        className="block h-[220px] overflow-hidden"
+        className="relative block h-[220px] overflow-hidden"
         href={page.url}
         target="_blank"
         rel="noreferrer"
@@ -23,14 +27,28 @@ export function ListingCard({ page }: { page: SearchPage }) {
             Livat
           </span>
         )}
+        {page.logoUrl && (
+          <span className="absolute left-3 top-3 z-10 flex h-14 w-14 items-center justify-center rounded-xl bg-white p-2 shadow-md">
+            <img
+              className="max-h-full max-w-full object-contain"
+              src={page.logoUrl}
+              alt={`${page.title} logo`}
+              loading="lazy"
+            />
+          </span>
+        )}
       </a>
       <div className="p-5">
-        <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-livat-purple/50">
-          {page.category}
-        </p>
         <h3 className="font-display text-xl font-bold text-livat-ink">{page.title}</h3>
+        {categoryText && (
+          <p className={`mt-1 text-[10px] font-bold uppercase tracking-[0.12em] ${
+            page.category === "Shops" ? "text-[#173B70]" : "text-livat-purple/60"
+          }`}>
+            {categoryText}
+          </p>
+        )}
         {page.description && (
-          <p className="mt-3 line-clamp-3 text-sm leading-6 text-livat-ink/60">
+          <p className="mt-2 line-clamp-3 text-sm leading-6 text-livat-ink/60">
             {page.description}
           </p>
         )}
