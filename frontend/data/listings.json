@@ -93,7 +93,7 @@
     "url": "https://preprod.livli.com/hammersmith/en/shops/bluebird-1",
     "description": "",
     "content": "Opening Hours Test Livat Hammersmith hammersmith@livat.com Bluebird - 1 | Home",
-    "imageUrl": "https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=700&q=85",
+    "imageUrl": "https://images.ctfassets.net/vy8x7x5kxmef/8DiRZqczcT3As0IFbXzSE/f332370452cd4eef8881b8f3d62c21fe/MSM_Bluebird_1500x1000.jpg?fm=webp&q=50",
     "labels": "shops fashion accessories watches",
     "active": true,
     "logoUrl": "https://images.ctfassets.net/vy8x7x5kxmef/6VH7vVqPqi68ybMzORVVJc/08fb2c852837ab8b24db6e0007c3cf6e/logo_bluebird_2019.jpg",
@@ -108,7 +108,7 @@
     "url": "https://preprod.livli.com/hammersmith/en/shops/clarks",
     "description": "Our story began almost 200 years ago when Cyrus and James Clark made a slipper from sheepskin off-cuts. At the time it was...",
     "content": "www.clarks.co.uk Opening Hours Our story began almost 200 years ago when Cyrus and James Clark made a slipper from sheepskin off-cuts. At the time it was ground-breaking; a combination of invention and craftsmanship that's remained ... Livat Hammersmith hammersmith@livat.com Clarks | Home Our story began almost 200 years ago when Cyrus and James Clark made a slipper from sheepskin off-cuts. At the time it was ground-breaking; a combination of invention and craftsmanship that's remained at the heart of what we do. And whilst now, as always, every pair of our shoes begins with a last carved by hand from a single block of hornbeam, advanced construction techniques, technologies and co",
-    "imageUrl": "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=700&q=85",
+    "imageUrl": "https://images.ctfassets.net/vy8x7x5kxmef/6cx6azQMqqJKNIxWdzwO1H/4a0a9cd10af957455f2e4eca75e61453/clarks_product_image_1500x1000.jpg?fm=webp&q=50",
     "labels": "shops footwear",
     "active": true,
     "logoUrl": "https://images.ctfassets.net/vy8x7x5kxmef/1YwfAtYR8tYMt1QmOlFaDx/86e8e2bb052b9f9902aeb3cf9129396d/clarks_logo_800x800.jpg",
@@ -280,7 +280,7 @@
     "url": "https://preprod.livli.com/hammersmith/en/shops/o2",
     "description": "We are working hard to upgrade the UK. The one stop shop for all your telecommunication and broadband needs.",
     "content": "www. .co.uk Opening Hours We are working hard to upgrade the UK. The one stop shop for all your telecommunication and broadband needs. Livat Hammersmith hammersmith@livat.com O2 | Home",
-    "imageUrl": "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=700&q=85",
+    "imageUrl": "https://images.ctfassets.net/vy8x7x5kxmef/70PWX1pHIP2fvHDPHeQhTg/de19efd1be67d95b3794551cc40d7489/o2_product_image_1500x1000.jpg?fm=webp&q=50",
     "labels": "shops electronic media",
     "active": true,
     "logoUrl": "https://images.ctfassets.net/vy8x7x5kxmef/4I0cVUA8l3TtlF0BADDBFP/322716b17ed1a9882bce896a7b096cae/o2_logo800x800.jpg",
@@ -294,7 +294,7 @@
     "url": "https://preprod.livli.com/hammersmith/en/shops/primark",
     "description": "",
     "content": "www.primark.com Opening Hours Livat Hammersmith hammersmith@livat.com Primark | Home",
-    "imageUrl": "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=700&q=85",
+    "imageUrl": "https://images.ctfassets.net/vy8x7x5kxmef/1sAfkGAAnCvmeSc4SBfsPB/892906a95fbdf97f722b1ab8250fb350/Primark.jpg?fm=webp&q=50",
     "labels": "shops womenswear menswear childrenswear home decor",
     "active": true,
     "logoUrl": "https://images.ctfassets.net/vy8x7x5kxmef/6HCf4PzFXCM87nZYQDOAsp/73b0864117c19575a213714ddae42c8a/primark_logo_800x800.jpg",
@@ -383,11 +383,11 @@
     "description": "Three is a phone network that provides signal all over the uk with our award winning network.",
     "content": "www.three.co.uk Opening Hours Three is a phone network that provides signal all over the uk with our award winning network. Livat Hammersmith hammersmith@livat.com Three333 | Home",
     "imageUrl": "https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=700&q=85",
-    "labels": "shops other",
+    "labels": "shops electronic media",
     "active": true,
     "logoUrl": "https://images.ctfassets.net/vy8x7x5kxmef/4okfPyh8c8kEzkSTehi1Kk/a0befdf13441271c91e8c0212663012b/Global_Brand_Three3_logo_392x392.jpg",
     "shopCategories": [
-      "Other"
+      "Electronic & Media"
     ]
   }
 ]

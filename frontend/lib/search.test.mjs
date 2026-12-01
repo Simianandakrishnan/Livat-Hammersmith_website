@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { autocompleteData, smartSearch } from "./search.ts";
+import { autocompleteData, normalSearch, smartSearch } from "./search.ts";
 
 const catalog = JSON.parse(
   readFileSync(new URL("../data/listings.json", import.meta.url), "utf8"),
@@ -69,6 +69,38 @@ test("autocomplete searches listing descriptions and arbitrary terms", () => {
   assert.equal(results[0]?.title, "Mobile World");
 });
 
+test("footwear brand search only returns shops whose source data names that brand", () => {
+  const titles = (results) => results.map((item) => item.title);
+
+  assert.deepEqual(titles(normalSearch(shopListings, "nIkE").results), ["JD Sports"]);
+  assert.deepEqual(titles(smartSearch(shopListings, "ADIDAS").results), ["JD Sports"]);
+  assert.deepEqual(titles(autocompleteData(shopListings, "Nike")), ["JD Sports"]);
+  assert.deepEqual(titles(normalSearch(shopListings, "Puma").results), []);
+  assert.deepEqual(titles(smartSearch(shopListings, "Reebok").results), []);
+});
+
+test("shoe and footwear queries return every shop with confirmed footwear offerings", () => {
+  const expected = ["Clarks", "Foot Locker", "JD Sports"];
+
+  for (const query of ["Shoes", "Footwear"]) {
+    assert.deepEqual(
+      normalSearch(shopListings, query).results.map((item) => item.title).sort(),
+      expected,
+    );
+    assert.deepEqual(
+      smartSearch(shopListings, query).results.map((item) => item.title).sort(),
+      expected,
+    );
+  }
+});
+
+test("specific shop-name search continues to return that shop", () => {
+  assert.deepEqual(
+    normalSearch(shopListings, "Foot Locker").results.map((item) => item.title),
+    ["Foot Locker"],
+  );
+});
+
 test("autocomplete and smartSearch match repeated letter typos and short prefixes like piz and pizzzz", () => {
   const listings = [
     listing("Chamber 9", "Food & Drink", "food drink coffee"),
@@ -96,26 +128,37 @@ test("autocomplete and smartSearch match repeated letter typos and short prefixe
   assert.ok(smartPizzzz.every((item) => item.category === "Food & Drink"));
 });
 
-test("autocomplete and search suggest relevant stores for unlisted products like puma or nike", () => {
+test("brand search matches only brands present in the shop's data", () => {
   const listings = [
     listing("Foot Locker", "Shops", "shops footwear menswear"),
-    listing("JD Sports", "Shops", "shops sport"),
+    {
+      ...listing("JD Sports", "Shops", "shops sport"),
+      content: "Stocks Nike and adidas trainers.",
+    },
     listing("Costa Coffee", "Food & Drink", "food drink coffee"),
   ];
 
   const pumaResults = autocompleteData(listings, "puma");
-  assert.ok(pumaResults.length > 0);
-  assert.ok(pumaResults.some((item) => item.title === "Foot Locker" || item.title === "JD Sports"));
+  assert.deepEqual(pumaResults, []);
 
   const smartPuma = smartSearch(listings, "puma").results;
-  assert.ok(smartPuma.length > 0);
-  assert.ok(smartPuma.some((item) => item.title === "Foot Locker" || item.title === "JD Sports"));
+  assert.deepEqual(smartPuma, []);
+
+  assert.deepEqual(
+    normalSearch(listings, "nIkE").results.map((item) => item.title),
+    ["JD Sports"],
+  );
 });
 
 test("shop listings show product categories instead of the broad Shops category", () => {
   const atelier100 = shopListings.find((item) => item.title === "Atelier100");
   const primark = shopListings.find((item) => item.title === "Primark");
   const lidlDuplicate = shopListings.find((item) => item.title === "Lidl-1");
+  const clarks = shopListings.find((item) => item.title === "Clarks");
+  const footLocker = shopListings.find((item) => item.title === "Foot Locker");
+  const jdSports = shopListings.find((item) => item.title === "JD Sports");
+  const sook = shopListings.find((item) => item.title === "Sook");
+  const three = shopListings.find((item) => item.title === "Three333");
 
   assert.deepEqual(atelier100.shopCategories, [
     "Accessories & Watches",
@@ -131,6 +174,11 @@ test("shop listings show product categories instead of the broad Shops category"
     "Home & Decor",
   ]);
   assert.deepEqual(lidlDuplicate.shopCategories, ["Grocery"]);
+  assert.deepEqual(clarks.shopCategories, ["Footwear"]);
+  assert.deepEqual(footLocker.shopCategories, ["Footwear", "Menswear"]);
+  assert.deepEqual(jdSports.shopCategories, ["Sport"]);
+  assert.deepEqual(sook.shopCategories, ["Other"]);
+  assert.deepEqual(three.shopCategories, ["Electronic & Media"]);
   assert.ok(shopListings.every((item) =>
     Array.isArray(item.shopCategories) && !item.shopCategories.includes("Shops")
   ));

@@ -34,6 +34,11 @@ type SearchIntent = {
   terms: string[];
 };
 
+const FOOTWEAR_BRANDS = [
+  "puma", "nike", "adidas", "reebok", "asics", "new balance", "under armour",
+  "vans", "converse", "jordan", "fila", "crocs", "timberland",
+];
+
 const INTENTS: SearchIntent[] = [
   {
     categories: ["Food & Drink"],
@@ -68,7 +73,7 @@ const INTENTS: SearchIntent[] = [
   {
     categories: ["Shops"],
     aliases: [
-      "puma", "nike", "adidas", "reebok", "asics", "new balance", "under armour", "vans", "converse", "jordan", "fila", "crocs", "timberland",
+      ...FOOTWEAR_BRANDS,
       "trainers", "sneakers", "shoes", "footwear", "boots", "sandals", "runners", "cleats",
       "sportswear", "sport", "sports", "gym", "fitness", "tracksuit", "football", "running", "yoga", "athletic"
     ],
@@ -247,10 +252,43 @@ function itemText(item: Listing) {
   );
 }
 
+function exactTitleMatches(listings: Listing[], query: string) {
+  const normalizedQuery = normalize(query);
+  return listings.filter((item) => normalize(item.title) === normalizedQuery);
+}
+
 function containsTerm(text: string, term: string) {
   const normalizedTerm = normalize(term);
   if (!normalizedTerm) return false;
   return ` ${text} `.includes(` ${normalizedTerm} `);
+}
+
+function footwearBrandQuery(query: string) {
+  const normalizedQuery = normalize(query);
+  return FOOTWEAR_BRANDS.find((brand) => normalize(brand) === normalizedQuery);
+}
+
+function isFootwearCategoryQuery(query: string) {
+  return ["shoe", "shoes", "footwear", "trainer", "trainers", "sneaker", "sneakers"]
+    .includes(normalize(query));
+}
+
+function footwearShops(listings: Listing[]) {
+  const footwearTerms = ["footwear", "shoe", "shoes", "trainer", "trainers", "sneaker", "sneakers"];
+  return listings.filter((item) => {
+    if (item.category !== "Shops") return false;
+    if (item.shopCategories?.some((category) => normalize(category) === "footwear")) {
+      return true;
+    }
+    const text = itemText(item);
+    return footwearTerms.some((term) => containsTerm(text, term));
+  });
+}
+
+function footwearBrandShops(listings: Listing[], brand: string) {
+  return listings.filter((item) =>
+    item.category === "Shops" && containsTerm(itemText(item), brand),
+  );
 }
 
 function scoreItem(item: Listing, query: string) {
@@ -286,6 +324,13 @@ function scoreItem(item: Listing, query: string) {
 export function autocompleteData(listings: Listing[], query: string): SearchPage[] {
   const normalized = normalize(query);
   if (!normalized) return [];
+
+  const exactMatches = exactTitleMatches(listings, query);
+  if (exactMatches.length) return exactMatches;
+
+  const brand = footwearBrandQuery(query);
+  if (brand !== undefined) return footwearBrandShops(listings, brand);
+  if (isFootwearCategoryQuery(query)) return footwearShops(listings);
 
   const collapsed = collapseRepeated(normalized);
   const terms = Array.from(
@@ -353,14 +398,34 @@ export function autocompleteData(listings: Listing[], query: string): SearchPage
 }
 
 export function normalSearch(listings: Listing[], query: string): SearchResponse {
-  let results = listings
-    .map((item) => ({ item, score: scoreItem(item, query) }))
-    .filter(({ score }) => score > 0)
-    .sort((left, right) => right.score - left.score || left.item.title.localeCompare(right.item.title))
-    .map(({ item }) => item);
+  const exactMatches = exactTitleMatches(listings, query);
+  if (exactMatches.length) {
+    return {
+      query,
+      resultCount: exactMatches.length,
+      results: exactMatches,
+      suggestions: {
+        triggered: false,
+        correctedQuery: null,
+        items: [],
+      },
+    };
+  }
+
+  const brand = footwearBrandQuery(query);
+  const footwearQuery = isFootwearCategoryQuery(query);
+  let results = brand !== undefined
+    ? footwearBrandShops(listings, brand)
+    : footwearQuery
+      ? footwearShops(listings)
+      : listings
+        .map((item) => ({ item, score: scoreItem(item, query) }))
+        .filter(({ score }) => score > 0)
+        .sort((left, right) => right.score - left.score || left.item.title.localeCompare(right.item.title))
+        .map(({ item }) => item);
 
   // If normal search found 0 results, seamlessly fallback to typo/intent search
-  if (!results.length) {
+  if (!results.length && brand === undefined && !footwearQuery) {
     const smart = smartSearch(listings, query);
     if (smart.results.length) {
       results = smart.results;
@@ -383,6 +448,31 @@ export function smartSearch(listings: Listing[], query: string) {
   const normalized = normalize(query);
   const collapsed = collapseRepeated(normalized);
   const compactQuery = collapsed.replace(/ /g, "");
+
+  const exactMatches = exactTitleMatches(listings, query);
+  if (exactMatches.length) {
+    return {
+      note: `Showing the shop named “${query.trim()}”.`,
+      pending: false,
+      results: exactMatches,
+    };
+  }
+
+  const brand = footwearBrandQuery(query);
+  if (brand !== undefined) {
+    return {
+      note: `Showing shops with products confirmed to include ${brand}.`,
+      pending: false,
+      results: footwearBrandShops(listings, brand),
+    };
+  }
+  if (isFootwearCategoryQuery(query)) {
+    return {
+      note: `Showing shops that sell footwear.`,
+      pending: false,
+      results: footwearShops(listings),
+    };
+  }
 
   if (compactQuery.length <= 2) {
     const results = listings

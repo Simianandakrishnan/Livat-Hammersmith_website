@@ -28,7 +28,7 @@ export function ListingCard({ page }: { page: SearchPage }) {
           </span>
         )}
         {page.logoUrl && (
-          <span className="absolute left-3 top-3 z-10 flex h-14 w-14 items-center justify-center rounded-xl bg-white p-2 shadow-md">
+          <span className="absolute left-3 top-3 z-10 flex h-16 w-16 items-center justify-center rounded-xl bg-white p-2 shadow-md">
             <img
               className="max-h-full max-w-full object-contain"
               src={page.logoUrl}
@@ -41,9 +41,7 @@ export function ListingCard({ page }: { page: SearchPage }) {
       <div className="p-5">
         <h3 className="font-display text-xl font-bold text-livat-ink">{page.title}</h3>
         {categoryText && (
-          <p className={`mt-1 text-[10px] font-bold uppercase tracking-[0.12em] ${
-            page.category === "Shops" ? "text-[#173B70]" : "text-livat-purple/60"
-          }`}>
+          <p className="mt-1 text-xs font-bold uppercase tracking-[0.12em] text-[#173B70]">
             {categoryText}
           </p>
         )}
