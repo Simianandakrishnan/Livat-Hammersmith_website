@@ -47,7 +47,8 @@
     "content": "www.costa.co.uk Opening Hours Livat Hammersmith hammersmith@livat.com",
     "imageUrl": "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=700&q=85",
     "labels": "food drink coffee",
-    "active": true
+    "active": true,
+    "floor": "0"
   },
   {
     "title": "IKEA Restaurant",
@@ -67,7 +68,8 @@
     "content": "www.wasabi.uk.com Opening Hours Inspired by popular Japanese cuisine, fast food chain Wasabi never compromises on the freshness of its ingredients or the quality of its food. With 53 branches across the UK, you’ll never be too far ... Livat Hammersmith hammersmith@livat.com Wasabi | Home Inspired by popular Japanese cuisine, fast food chain Wasabi never compromises on the freshness of its ingredients or the quality of its food. With 53 branches across the UK, you’ll never be too far away from a seasonal special, a Spicy Chicken Soumen or a warming, Chicken Katsu Curry. Forgot your lunch at work? The friendly faces at the Livat store are always happy to serve up something deliciou",
     "imageUrl": "https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&w=700&q=85",
     "labels": "food drink food",
-    "active": true
+    "active": true,
+    "floor": "0, 1"
   },
   {
     "title": "Atelier100",
@@ -78,6 +80,7 @@
     "imageUrl": "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=700&q=85",
     "labels": "shops accessories watches womenswear menswear home decor other",
     "active": true,
+    "floor": "0",
     "logoUrl": "https://images.ctfassets.net/vy8x7x5kxmef/5fJYyO6nHVXVrLMoctFbnR/2463933cd4ce014c8bb9712669bfccb2/Hammersmith_store_atelier100_cover.jpg",
     "shopCategories": [
       "Accessories & Watches",

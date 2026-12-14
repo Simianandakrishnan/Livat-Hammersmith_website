@@ -1,7 +1,15 @@
 import { listings } from "@/lib/catalog";
 import { smartSearch, normalSearch, type SearchPage } from "@/lib/search";
 
-export function ListingCard({ page }: { page: SearchPage }) {
+const FLOOR_PLAN_URL = "https://preprod.livli.com/hammersmith/en/floor-plan";
+
+export function ListingCard({
+  page,
+  showLocation = false,
+}: {
+  page: SearchPage;
+  showLocation?: boolean;
+}) {
   const categoryText = page.category === "Shops"
     ? page.shopCategories?.join(", ") ?? ""
     : page.category;
@@ -49,6 +57,41 @@ export function ListingCard({ page }: { page: SearchPage }) {
           <p className="mt-2 line-clamp-3 text-sm leading-6 text-livat-ink/60">
             {page.description}
           </p>
+        )}
+        {showLocation && (
+          <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-livat-cream px-3 py-3">
+            <div className="flex min-w-0 items-center gap-3">
+              <svg
+                className="h-8 w-8 shrink-0 text-livat-ink/55"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+                <circle cx="12" cy="10" r="2.5" />
+              </svg>
+              <div className="min-w-0">
+                <p className="truncate text-xs font-semibold text-livat-ink">
+                  {page.location ?? page.title}
+                </p>
+                <p className="text-[11px] text-livat-ink/65">
+                  {page.floor ? `Floor ${page.floor}` : "Floor details unavailable"}
+                </p>
+              </div>
+            </div>
+            <a
+              className="shrink-0 rounded-full bg-[#eee8df] px-3 py-2 text-[11px] font-semibold text-livat-ink transition hover:bg-livat-purple hover:text-white"
+              href={FLOOR_PLAN_URL}
+              target="_blank"
+              rel="noreferrer"
+            >
+              View on map
+            </a>
+          </div>
         )}
         <a
           className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-livat-purple-rich transition-colors hover:text-livat-purple"
@@ -130,7 +173,9 @@ export function SearchResults({
 
         {results.length ? (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {results.map((page) => <ListingCard key={page.url} page={page} />)}
+            {results.map((page) => (
+              <ListingCard key={page.url} page={page} showLocation />
+            ))}
           </div>
         ) : (
           /* Enhanced Empty State / Error Scenario */

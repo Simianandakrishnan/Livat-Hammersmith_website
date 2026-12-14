@@ -10,6 +10,7 @@ export type Listing = {
   labels: string;
   active: boolean;
   location?: string;
+  floor?: string;
 };
 
 export type SearchPage = Listing & {
