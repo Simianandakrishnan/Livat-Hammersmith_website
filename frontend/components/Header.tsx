@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, KeyboardEvent, useEffect, useState } from "react";
+import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
 import { listings } from "@/lib/catalog";
 import {
   autocompleteData,
@@ -15,6 +15,70 @@ type SmartResults = {
   results: SearchPage[];
 };
 
+type SpeechRecognitionAlternativeLike = {
+  transcript: string;
+};
+
+type SpeechRecognitionResultLike = {
+  isFinal: boolean;
+  0: SpeechRecognitionAlternativeLike;
+};
+
+type SpeechRecognitionEventLike = {
+  resultIndex: number;
+  results: ArrayLike<SpeechRecognitionResultLike>;
+};
+
+type SpeechRecognitionErrorEventLike = {
+  error: string;
+};
+
+type SpeechRecognitionInstance = {
+  lang: string;
+  interimResults: boolean;
+  continuous: boolean;
+  maxAlternatives: number;
+  onstart: (() => void) | null;
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+  onerror: ((event: SpeechRecognitionErrorEventLike) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+  abort: () => void;
+};
+
+type SpeechRecognitionConstructor = new () => SpeechRecognitionInstance;
+
+type SpeechWindow = Window & {
+  SpeechRecognition?: SpeechRecognitionConstructor;
+  webkitSpeechRecognition?: SpeechRecognitionConstructor;
+};
+
+const VOICE_LANGUAGES = [
+  { code: "en-GB", label: "English (UK)" },
+  { code: "ar-SA", label: "Arabic" },
+  { code: "bn-BD", label: "Bengali" },
+  { code: "fr-FR", label: "French" },
+  { code: "de-DE", label: "German" },
+  { code: "hi-IN", label: "Hindi" },
+  { code: "it-IT", label: "Italian" },
+  { code: "ja-JP", label: "Japanese" },
+  { code: "kn-IN", label: "Kannada" },
+  { code: "ko-KR", label: "Korean" },
+  { code: "ml-IN", label: "Malayalam" },
+  { code: "nl-NL", label: "Dutch" },
+  { code: "pl-PL", label: "Polish" },
+  { code: "pt-PT", label: "Portuguese" },
+  { code: "ro-RO", label: "Romanian" },
+  { code: "ru-RU", label: "Russian" },
+  { code: "es-ES", label: "Spanish" },
+  { code: "ta-IN", label: "Tamil" },
+  { code: "te-IN", label: "Telugu" },
+  { code: "tr-TR", label: "Turkish" },
+  { code: "ur-PK", label: "Urdu" },
+  { code: "zh-CN", label: "Chinese" },
+];
+
 export default function Header() {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
@@ -25,6 +89,16 @@ export default function Header() {
   const [smartResults, setSmartResults] = useState<SmartResults | null>(null);
   const [greeting, setGreeting] = useState({ word: "BRIGHT", day: "TODAY" });
   const [isHeaderVisible, setIsHeaderVisible] = useState(true);
+  const [isListening, setIsListening] = useState(false);
+  const [voiceError, setVoiceError] = useState<string | null>(null);
+  const [voiceLanguage, setVoiceLanguage] = useState("en-GB");
+  const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
+
+  useEffect(() => {
+    return () => {
+      recognitionRef.current?.abort();
+    };
+  }, []);
 
   useEffect(() => {
     let lastScrollY = window.scrollY;
@@ -71,7 +145,7 @@ export default function Header() {
       1: "BRIGHT",     // Monday
       2: "TERRIFIC",   // Tuesday
       3: "WONDERFUL",  // Wednesday
-      4: "THRIVING",   // Thursday
+      4: "Joyful",   // Thursday
       5: "FABULOUS",   // Friday
       6: "SUPER",      // Saturday
     };
@@ -116,6 +190,83 @@ export default function Header() {
     runSearch(query);
   }
 
+  function toggleVoiceSearch() {
+    setVoiceError(null);
+
+    if (isListening) {
+      recognitionRef.current?.stop();
+      setIsListening(false);
+      return;
+    }
+
+    const speechWindow = window as SpeechWindow;
+    const SpeechRecognitionApi =
+      speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition;
+
+    if (!SpeechRecognitionApi) {
+      setVoiceError("Voice search is not supported in this browser. Try Chrome or Edge.");
+      return;
+    }
+
+    try {
+      const recognition = new SpeechRecognitionApi();
+      recognition.lang = voiceLanguage;
+      recognition.interimResults = true;
+      recognition.continuous = false;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => {
+        setIsListening(true);
+        setOpen(true);
+      };
+
+      recognition.onresult = (event: SpeechRecognitionEventLike) => {
+        let transcript = "";
+        let isFinal = false;
+
+        for (let i = 0; i < event.results.length; i += 1) {
+          const result = event.results[i];
+          transcript += result[0]?.transcript ?? "";
+          if (result.isFinal) {
+            isFinal = true;
+          }
+        }
+
+        const cleaned = transcript.replace(/[.,!?]+$/g, "").trim();
+        if (cleaned) {
+          setQuery(cleaned);
+          setOpen(true);
+        }
+
+        if (isFinal && cleaned) {
+          setIsListening(false);
+          runSearch(cleaned, true);
+        }
+      };
+
+      recognition.onerror = (event: SpeechRecognitionErrorEventLike) => {
+        setIsListening(false);
+        if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+          setVoiceError("Microphone access denied. Please allow mic permission.");
+        } else if (event.error === "no-speech") {
+          setVoiceError("No speech detected. Please tap the mic and try again.");
+        } else if (event.error !== "aborted") {
+          setVoiceError("Could not recognize speech. Please try again.");
+        }
+      };
+
+      recognition.onend = () => {
+        setIsListening(false);
+      };
+
+      recognitionRef.current = recognition;
+      recognition.start();
+    } catch {
+      setIsListening(false);
+      setVoiceError("Unable to start voice search. Please check your microphone.");
+    }
+  }
+
   function handleKey(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === "Escape") {
       setOpen(false);
@@ -146,16 +297,15 @@ export default function Header() {
   ];
 
   const visibleResults = smartResults?.results ?? searchResults?.results ?? [];
-  const isVisible = isHeaderVisible || menuOpen || open;
+  const isVisible = isHeaderVisible || menuOpen || open || isListening;
 
   return (
     <header
       id="top"
-      className={`sticky top-0 z-50 border-b border-livat-purple/10 bg-gradient-to-r from-livat-cream/98 via-white/95 to-livat-cream/98 backdrop-blur-xl shadow-[0_1px_12px_rgba(48,43,104,0.06)] transition-all duration-300 ease-in-out ${
-        isVisible
+      className={`sticky top-0 z-50 border-b border-livat-purple/10 bg-gradient-to-r from-livat-cream/98 via-white/95 to-livat-cream/98 backdrop-blur-xl shadow-[0_1px_12px_rgba(48,43,104,0.06)] transition-all duration-300 ease-in-out ${isVisible
           ? "translate-y-0 opacity-100"
           : "-translate-y-full opacity-0 pointer-events-none"
-      }`}
+        }`}
     >
       <div className="relative mx-auto flex max-w-[1440px] items-center gap-5 px-5 py-3 lg:px-8">
         <div className="greeting-badge-wrapper hidden md:flex">
@@ -202,14 +352,78 @@ export default function Header() {
               className="min-w-0 flex-1 border-0 bg-transparent text-sm text-livat-ink outline-none placeholder:text-livat-ink/45"
               onChange={(event) => {
                 setQuery(event.target.value);
+                setVoiceError(null);
                 setOpen(true);
               }}
               onFocus={() => setOpen(true)}
               onKeyDown={handleKey}
-              placeholder="Search shops, food..."
+              placeholder={isListening ? "Listening... speak now" : "Search shops, food..."}
               value={query}
             />
+            <button
+              aria-label={isListening ? "Stop voice search" : "Voice search"}
+              aria-pressed={isListening}
+              className={`ml-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-all duration-200 ${
+                isListening
+                  ? "animate-pulse bg-livat-coral text-white shadow-[0_0_12px_rgba(255,107,107,0.65)]"
+                  : "text-livat-purple/75 hover:bg-livat-purple/10 hover:text-livat-purple"
+              }`}
+              onClick={toggleVoiceSearch}
+              title={isListening ? "Listening... Click to stop" : "Search by voice (Speech-to-Text)"}
+              type="button"
+            >
+              <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                <line x1="12" x2="12" y1="19" y2="22" />
+              </svg>
+            </button>
           </form>
+
+          <div className="mt-1 flex items-center justify-end gap-2">
+            <label className="text-[11px] font-medium text-livat-ink/60" htmlFor="voice-search-language">
+              Voice language
+            </label>
+            <select
+              className="max-w-[170px] rounded-lg border border-livat-purple/15 bg-white px-2 py-1 text-xs text-livat-ink outline-none focus:border-livat-purple/50 focus:ring-2 focus:ring-livat-purple/15 disabled:opacity-60"
+              disabled={isListening}
+              id="voice-search-language"
+              onChange={(event) => setVoiceLanguage(event.target.value)}
+              value={voiceLanguage}
+            >
+              {VOICE_LANGUAGES.map((language) => (
+                <option key={language.code} value={language.code}>
+                  {language.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {(isListening || voiceError) && !(open && query.trim()) && (
+            <div
+              className={`absolute right-0 top-[calc(100%+8px)] z-50 flex w-full min-w-[280px] items-center justify-between rounded-2xl px-4 py-2.5 text-xs font-semibold shadow-card ${
+                isListening
+                  ? "bg-livat-purple text-white"
+                  : "border border-livat-coral/30 bg-[#fff3f3] text-[#b42318]"
+              }`}
+              role="status"
+              aria-live="polite"
+            >
+              <span>
+                {isListening ? "Listening... say a shop, food, or product" : voiceError}
+              </span>
+              {voiceError && (
+                <button
+                  aria-label="Dismiss voice message"
+                  className="ml-2 font-bold hover:opacity-75"
+                  onClick={() => setVoiceError(null)}
+                  type="button"
+                >
+                  ×
+                </button>
+              )}
+            </div>
+          )}
 
           {open && query.trim() && (
             <div
@@ -217,12 +431,21 @@ export default function Header() {
               id="header-search-suggestions"
               role="listbox"
             >
+              {isListening && (
+                <div
+                  className="mb-1.5 flex items-center gap-2 rounded-xl bg-livat-purple/10 px-3 py-2 text-xs font-semibold text-livat-purple"
+                  role="status"
+                  aria-live="polite"
+                >
+                  <span className="h-2 w-2 animate-ping rounded-full bg-livat-coral" aria-hidden="true" />
+                  <span>Listening... speak to refine search</span>
+                </div>
+              )}
               {suggestions.length ? (
                 suggestions.slice(0, 7).map((item, index) => (
                   <button
-                    className={`flex w-full items-center justify-between rounded-xl px-3 py-3 text-left text-sm transition ${
-                      activeSuggestion === index ? "bg-livat-purple/8" : "hover:bg-livat-purple/5"
-                    }`}
+                    className={`flex w-full items-center justify-between rounded-xl px-3 py-3 text-left text-sm transition ${activeSuggestion === index ? "bg-livat-purple/8" : "hover:bg-livat-purple/5"
+                      }`}
                     id={`header-suggestion-${index}`}
                     key={item.url}
                     onClick={() => runSearch(item.title)}

@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { autocompleteData, normalSearch, smartSearch } from "./search.ts";
+import {
+  autocompleteData,
+  normalSearch,
+  smartSearch,
+  translateSearchQuery,
+} from "./search.ts";
 
 const catalog = JSON.parse(
   readFileSync(new URL("../data/listings.json", import.meta.url), "utf8"),
@@ -99,6 +104,94 @@ test("specific shop-name search continues to return that shop", () => {
     normalSearch(shopListings, "Foot Locker").results.map((item) => item.title),
     ["Foot Locker"],
   );
+});
+
+test("Tamil clothing searches return matching clothing shops only", () => {
+  for (const query of ["ஆடை கடை", "ஆடம்பாடு கடை"]) {
+    const results = smartSearch(shopListings, query).results;
+
+    assert.ok(results.length > 0);
+    assert.ok(results.every((item) =>
+      item.shopCategories?.some((category) =>
+        ["Fashion", "Womenswear", "Menswear", "Childrenswear"].includes(category)
+      )
+    ), results.map((item) => `${item.title}: ${item.shopCategories?.join(", ")}`).join("; "));
+  }
+});
+
+test("Tamil food-shop searches return food listings only", () => {
+  const listings = [
+    listing("Chamber 9", "Food & Drink", "food drink food"),
+    listing("Costa Coffee", "Food & Drink", "food drink coffee"),
+    listing("Primark", "Shops", "shops fashion clothes"),
+  ];
+
+  for (const search of [smartSearch, (items, query) => normalSearch(items, query)]) {
+    const results = search(listings, "சாப்பாடு கடை").results;
+
+    assert.deepEqual(results.map((item) => item.title).sort(), ["Chamber 9", "Costa Coffee"]);
+  }
+});
+
+test("multilingual intent translation supports typed and spoken queries", () => {
+  const listings = [
+    listing("Chamber 9", "Food & Drink", "food drink coffee"),
+    listing("Costa Coffee", "Food & Drink", "food drink coffee"),
+    listing("Clarks", "Shops", "shops footwear"),
+    listing("Primark", "Shops", "shops fashion clothes"),
+  ];
+
+  assert.match(translateSearchQuery("dónde puedo comprar zapatos"), /shoes/);
+  assert.match(translateSearchQuery("我想买咖啡"), /coffee/);
+  assert.deepEqual(
+    smartSearch(listings, "我想买咖啡").results.map((item) => item.title).sort(),
+    ["Chamber 9", "Costa Coffee"],
+  );
+  assert.deepEqual(
+    normalSearch(listings, "dónde puedo comprar zapatos").results.map((item) => item.title),
+    ["Clarks"],
+  );
+  assert.deepEqual(
+    autocompleteData(listings, "dónde puedo comprar zapatos").map((item) => item.title),
+    ["Clarks"],
+  );
+});
+
+test("natural-language coffee searches exclude unrelated listings", () => {
+  const listings = [
+    listing("Costa Coffee", "Food & Drink", "food drink coffee"),
+    listing("Chamber 9", "Food & Drink", "food drink coffee"),
+    {
+      ...listing("Wasabi", "Food & Drink", "food drink food"),
+      description: "A Japanese fast food chain",
+    },
+    {
+      ...listing("Atelier100", "Shops", "shops fashion"),
+      description: "Where can I buy coffee and clothes?",
+    },
+    {
+      ...listing("EE", "Shops", "shops electronic media"),
+      description: "Where can I buy coffee with my phone?",
+    },
+    {
+      ...listing("Lidl", "Shops", "shops grocery"),
+      description: "Where can I buy coffee and groceries?",
+    },
+  ];
+
+  assert.deepEqual(
+    normalSearch(listings, "Where can I buy coffee").results.map((item) => item.title).sort(),
+    ["Chamber 9", "Costa Coffee"],
+  );
+  assert.deepEqual(
+    normalSearch(catalog, "Where can I buy coffee").results.map((item) => item.title).sort(),
+    ["Chamber 9", "Costa Coffee"],
+  );
+});
+
+test("unsupported non-Latin queries do not return every listing", () => {
+  assert.deepEqual(smartSearch(shopListings, "こんにちは").results, []);
+  assert.deepEqual(normalSearch(shopListings, "こんにちは").results, []);
 });
 
 test("autocomplete and smartSearch match repeated letter typos and short prefixes like piz and pizzzz", () => {

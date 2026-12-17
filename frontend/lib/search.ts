@@ -1,3 +1,75 @@
+import lexicon from "../data/multilingual-search.json" with { type: "json" };
+
+type WordGroups = Record<string, string[]>;
+
+function foldSearchText(value: string) {
+  return value
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/\u2019/g, "'")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .normalize("NFC");
+}
+
+function canonicalizeQueryText(value: string) {
+  return foldSearchText(value).replace(/\s+/g, " ").trim();
+}
+
+function escapeSearchRegExp(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function buildNativeSearchMatchers(groups: WordGroups) {
+  return Object.entries(groups).flatMap(([english, words]) => {
+    const aliases = Array.from(new Set(
+      words.filter((word) => !/^[a-z0-9 ]+$/i.test(foldSearchText(word))),
+    )).sort((left, right) => right.length - left.length);
+
+    return aliases.length
+      ? [{ expression: new RegExp(aliases.map(escapeSearchRegExp).join("|"), "gu"), english }]
+      : [];
+  });
+}
+
+const englishPassthrough = new Set(lexicon.englishPassthrough);
+const nativeBrandMatchers = buildNativeSearchMatchers(lexicon.brandWords);
+const nativeCategoryMatchers = buildNativeSearchMatchers(lexicon.categoryWords);
+const latinCategoryMatchers = Object.entries(lexicon.categoryWords).flatMap(
+  ([english, words]) => {
+    const aliases = Array.from(new Set(
+      words
+        .map(foldSearchText)
+        .filter((word) => /^[a-z0-9 ]+$/.test(word) && !englishPassthrough.has(word)),
+    )).sort((left, right) => right.length - left.length);
+    if (!aliases.length) return [];
+
+    const alternatives = aliases
+      .map((alias) => escapeSearchRegExp(alias).replace(/\s+/g, "\\s+"))
+      .join("|");
+    return [{
+      expression: new RegExp(`(^|[^a-z0-9])(?:${alternatives})(?=$|[^a-z0-9])`, "g"),
+      english,
+    }];
+  },
+);
+
+export function translateSearchQuery(query: string) {
+  let translated = foldSearchText(query);
+
+  for (const { expression, english } of nativeBrandMatchers) {
+    translated = translated.replace(expression, ` ${english} `);
+  }
+  for (const { expression, english } of nativeCategoryMatchers) {
+    translated = translated.replace(expression, ` ${english} `);
+  }
+  for (const { expression, english } of latinCategoryMatchers) {
+    translated = translated.replace(expression, (_match, leading: string) => `${leading} ${english} `);
+  }
+
+  return translated.replace(/\s+/g, " ").trim();
+}
+
 export type Listing = {
   title: string;
   category: string;
@@ -33,6 +105,7 @@ type SearchIntent = {
   categories: string[];
   aliases: string[];
   terms: string[];
+  shopCategories?: string[];
 };
 
 const FOOTWEAR_BRANDS = [
@@ -95,6 +168,7 @@ const INTENTS: SearchIntent[] = [
       "hoodie", "sweater", "cardigan", "trousers", "pants", "shorts", "skirt", "blazer", "suit", "underwear", "socks", "lingerie", "swimwear", "bag", "handbag", "purse"
     ],
     terms: ["fashion", "clothes", "womenswear", "menswear", "childrenswear"],
+    shopCategories: ["Fashion", "Womenswear", "Menswear", "Childrenswear"],
   },
   {
     categories: ["Shops"],
@@ -155,6 +229,67 @@ const INTENTS: SearchIntent[] = [
   },
 ];
 
+const LOCALIZED_INTENT_ALIASES: Array<{ intent: SearchIntent; aliases: string[] }> = [
+  {
+    intent: INTENTS[2],
+    aliases: [
+      "قهوة", "কফি", "café", "kaffee", "कॉफी", "caffè", "kawa", "café", "cafea",
+      "قهوه", "காபி", "کافی",
+    ],
+  },
+  {
+    intent: INTENTS[3],
+    aliases: [
+      "طعام", "খাবার", "nourriture", "essen", "खाना", "cibo", "jedzenie", "comida",
+      "mâncare", "comida", "உணவு", "சாப்பாடு", "کھانا",
+    ],
+  },
+  {
+    intent: INTENTS[4],
+    aliases: [
+      "أحذية", "জুতা", "chaussures", "schuhe", "जूते", "scarpe", "buty", "sapatos",
+      "pantofi", "zapatos", "காலணி", "செருப்பு", "جوتے",
+    ],
+  },
+  {
+    intent: INTENTS[5],
+    aliases: [
+      "هاتف", "ফোন", "téléphone", "handy", "फोन", "telefono", "telefon", "telefone",
+      "telefon", "móvil", "கைபேசி", "தொலைபேசி", "فون",
+    ],
+  },
+  {
+    intent: INTENTS[6],
+    aliases: [
+      "ملابس", "پوشاک", "vêtement", "vêtements", "kleidung", "कपड़े", "कपड़ा",
+      "vestiti", "abbigliamento", "ubrania", "roupa", "roupas", "haine", "ropa",
+      "ஆடை", "ஆடைகள்", "ஆடம்பாடு", "துணி", "துணிக்கடை", "உடை", "کپڑے",
+    ],
+  },
+  {
+    intent: INTENTS[7],
+    aliases: [
+      "أثاث", "বাড়ি", "maison", "möbel", "घर", "casa", "dom", "casa", "casă",
+      "hogar", "வீடு", "گھر",
+    ],
+  },
+  {
+    intent: INTENTS[8],
+    aliases: [
+      "بقالة", "বাজার", "supermarché", "lebensmittel", "किराना", "spesa",
+      "sklep spożywczy", "supermercado", "magazin alimentar", "supermercado",
+      "மளிகை", "کریانہ",
+    ],
+  },
+  {
+    intent: INTENTS[10],
+    aliases: [
+      "عطور", "সুগন্ধি", "parfum", "parfüm", "इत्र", "profumo", "perfumy",
+      "perfume", "parfum", "perfume", "வாசனைத் திரவியம்", "عطر",
+    ],
+  },
+];
+
 export function normalize(value: string) {
   return value
     .normalize("NFD")
@@ -193,6 +328,13 @@ function similarity(left: string, right: string) {
 }
 
 function resolveIntent(query: string) {
+  const rawQuery = query.toLocaleLowerCase();
+  for (const localizedIntent of LOCALIZED_INTENT_ALIASES) {
+    if (localizedIntent.aliases.some((alias) => rawQuery.includes(alias))) {
+      return localizedIntent.intent;
+    }
+  }
+
   const normalized = normalize(query);
   const collapsed = collapseRepeated(normalized);
   const queryVariants = Array.from(new Set([normalized, collapsed]));
@@ -249,12 +391,52 @@ function resolveIntent(query: string) {
 
 function itemText(item: Listing) {
   return normalize(
-    `${item.title} ${item.category} ${item.labels} ${item.description} ${item.content}`,
+    `${item.title} ${item.category} ${item.labels} ${item.shopCategories?.join(" ") ?? ""} ${item.description} ${item.content}`,
   );
+}
+
+function matchesIntent(item: Listing, intent: SearchIntent) {
+  if (!intent.categories.includes(item.category)) return false;
+  if (!intent.shopCategories || !item.shopCategories) return true;
+
+  return item.shopCategories.some((category) =>
+    intent.shopCategories?.some(
+      (intentCategory) => normalize(category) === normalize(intentCategory),
+    ),
+  );
+}
+
+function searchIntentResults(
+  listings: Listing[],
+  intent: SearchIntent,
+  query: string,
+) {
+  const scored = listings
+    .filter((item) => matchesIntent(item, intent))
+    .map((item) => {
+      const text = itemText(item);
+      const directMatch = intent.terms.filter((term) =>
+        containsTerm(text, term),
+      ).length;
+      return {
+        item,
+        directMatch,
+        score: directMatch * 20 + scoreItem(item, query),
+      };
+    });
+
+  const hasSpecificMatch = scored.some((item) => item.directMatch > 0 || item.score > 0);
+  return (hasSpecificMatch
+    ? scored.filter((item) => item.directMatch > 0 || item.score > 0)
+    : scored
+  )
+    .sort((left, right) => right.score - left.score || left.item.title.localeCompare(right.item.title))
+    .map(({ item }) => item);
 }
 
 function exactTitleMatches(listings: Listing[], query: string) {
   const normalizedQuery = normalize(query);
+  if (!normalizedQuery) return [];
   return listings.filter((item) => normalize(item.title) === normalizedQuery);
 }
 
@@ -296,6 +478,7 @@ function scoreItem(item: Listing, query: string) {
   const title = normalize(item.title);
   const content = itemText(item);
   const normalizedQuery = normalize(query);
+  if (!normalizedQuery) return 0;
   const collapsed = collapseRepeated(normalizedQuery);
   let score = 0;
 
@@ -323,15 +506,22 @@ function scoreItem(item: Listing, query: string) {
 }
 
 export function autocompleteData(listings: Listing[], query: string): SearchPage[] {
-  const normalized = normalize(query);
-  if (!normalized) return [];
+  const searchQuery = translateSearchQuery(query);
+  const queryWasTranslated = searchQuery !== canonicalizeQueryText(query);
+  const normalized = normalize(searchQuery);
+  if (!normalized && !resolveIntent(query)) return [];
 
-  const exactMatches = exactTitleMatches(listings, query);
+  const exactMatches = exactTitleMatches(listings, searchQuery);
   if (exactMatches.length) return exactMatches;
 
-  const brand = footwearBrandQuery(query);
+  const brand = footwearBrandQuery(searchQuery);
   if (brand !== undefined) return footwearBrandShops(listings, brand);
-  if (isFootwearCategoryQuery(query)) return footwearShops(listings);
+  if (isFootwearCategoryQuery(searchQuery)) return footwearShops(listings);
+
+  const intent = resolveIntent(searchQuery) ?? resolveIntent(query);
+  if (queryWasTranslated && intent) {
+    return searchIntentResults(listings, intent, searchQuery).slice(0, 8);
+  }
 
   const collapsed = collapseRepeated(normalized);
   const terms = Array.from(
@@ -342,7 +532,7 @@ export function autocompleteData(listings: Listing[], query: string): SearchPage
     .map((item) => {
       const title = normalize(item.title);
       const text = itemText(item);
-      let score = scoreItem(item, normalized);
+      let score = scoreItem(item, searchQuery);
       if (collapsed !== normalized) {
         score = Math.max(score, scoreItem(item, collapsed));
       }
@@ -381,25 +571,14 @@ export function autocompleteData(listings: Listing[], query: string): SearchPage
 
   if (ranked.length) return ranked;
 
-  const intent = resolveIntent(query);
   if (!intent) return [];
 
-  const candidates = listings.filter((item) => intent.categories.includes(item.category));
-  const scored = candidates.map((item) => {
-    const text = itemText(item);
-    const matches = intent.terms.filter((term) => containsTerm(text, term) || text.includes(term)).length;
-    return { item, matches, score: matches * 20 + scoreItem(item, query) };
-  });
-
-  const hasSpecific = scored.some((s) => s.matches > 0 || s.score > 0);
-  return (hasSpecific ? scored.filter((s) => s.matches > 0 || s.score > 0) : scored)
-    .sort((left, right) => right.score - left.score || left.item.title.localeCompare(right.item.title))
-    .slice(0, 8)
-    .map(({ item }) => item);
+  return searchIntentResults(listings, intent, searchQuery).slice(0, 8);
 }
 
 export function normalSearch(listings: Listing[], query: string): SearchResponse {
-  const exactMatches = exactTitleMatches(listings, query);
+  const searchQuery = translateSearchQuery(query);
+  const exactMatches = exactTitleMatches(listings, searchQuery);
   if (exactMatches.length) {
     return {
       query,
@@ -413,17 +592,20 @@ export function normalSearch(listings: Listing[], query: string): SearchResponse
     };
   }
 
-  const brand = footwearBrandQuery(query);
-  const footwearQuery = isFootwearCategoryQuery(query);
+  const brand = footwearBrandQuery(searchQuery);
+  const footwearQuery = isFootwearCategoryQuery(searchQuery);
+  const intent = resolveIntent(searchQuery) ?? resolveIntent(query);
   let results = brand !== undefined
     ? footwearBrandShops(listings, brand)
     : footwearQuery
       ? footwearShops(listings)
-      : listings
-        .map((item) => ({ item, score: scoreItem(item, query) }))
-        .filter(({ score }) => score > 0)
-        .sort((left, right) => right.score - left.score || left.item.title.localeCompare(right.item.title))
-        .map(({ item }) => item);
+      : intent
+        ? smartSearch(listings, query).results
+        : listings
+          .map((item) => ({ item, score: scoreItem(item, searchQuery) }))
+          .filter(({ score }) => score > 0)
+          .sort((left, right) => right.score - left.score || left.item.title.localeCompare(right.item.title))
+          .map(({ item }) => item);
 
   // If normal search found 0 results, seamlessly fallback to typo/intent search
   if (!results.length && brand === undefined && !footwearQuery) {
@@ -446,11 +628,12 @@ export function normalSearch(listings: Listing[], query: string): SearchResponse
 }
 
 export function smartSearch(listings: Listing[], query: string) {
-  const normalized = normalize(query);
+  const searchQuery = translateSearchQuery(query);
+  const normalized = normalize(searchQuery);
   const collapsed = collapseRepeated(normalized);
   const compactQuery = collapsed.replace(/ /g, "");
 
-  const exactMatches = exactTitleMatches(listings, query);
+  const exactMatches = exactTitleMatches(listings, searchQuery);
   if (exactMatches.length) {
     return {
       note: `Showing the shop named “${query.trim()}”.`,
@@ -459,7 +642,7 @@ export function smartSearch(listings: Listing[], query: string) {
     };
   }
 
-  const brand = footwearBrandQuery(query);
+  const brand = footwearBrandQuery(searchQuery);
   if (brand !== undefined) {
     return {
       note: `Showing shops with products confirmed to include ${brand}.`,
@@ -467,7 +650,7 @@ export function smartSearch(listings: Listing[], query: string) {
       results: footwearBrandShops(listings, brand),
     };
   }
-  if (isFootwearCategoryQuery(query)) {
+  if (isFootwearCategoryQuery(searchQuery)) {
     return {
       note: `Showing shops that sell footwear.`,
       pending: false,
@@ -475,7 +658,16 @@ export function smartSearch(listings: Listing[], query: string) {
     };
   }
 
-  if (compactQuery.length <= 2) {
+  const intent = resolveIntent(searchQuery) ?? resolveIntent(query);
+  if (!normalized && !intent) {
+    return {
+      note: `No matching listings found for “${query.trim()}”.`,
+      pending: false,
+      results: [],
+    };
+  }
+
+  if (normalized && compactQuery.length <= 2) {
     const results = listings
       .filter((item) => {
         const title = normalize(item.title);
@@ -489,33 +681,11 @@ export function smartSearch(listings: Listing[], query: string) {
     return { note: `Showing listings whose name starts with "${query.trim()}".`, pending: false, results };
   }
 
-  const intent = resolveIntent(query);
   if (intent) {
-    const candidates = listings.filter((item) => intent.categories.includes(item.category));
-    const scoredCandidates = candidates.map((item) => {
-      const text = itemText(item);
-      const directMatch = intent.terms.filter((term) =>
-        containsTerm(text, term) || text.includes(term),
-      ).length;
-      return {
-        item,
-        directMatch,
-        score: directMatch * 20 + scoreItem(item, query),
-      };
-    });
-
-    const hasSpecificMatch = scoredCandidates.some((c) => c.directMatch > 0 || c.score > 0);
-    const results = (hasSpecificMatch
-      ? scoredCandidates.filter((c) => c.directMatch > 0 || c.score > 0)
-      : scoredCandidates
-    )
-      .sort((left, right) => right.score - left.score || left.item.title.localeCompare(right.item.title))
-      .map(({ item }) => item);
-
     return {
       note: `Showing stores at Livat Hammersmith that offer products related to “${query.trim()}”.`,
       pending: false,
-      results,
+      results: searchIntentResults(listings, intent, searchQuery),
     };
   }
 
